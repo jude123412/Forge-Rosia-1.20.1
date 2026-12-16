@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "top": "rosia:block/mana_forge/mana_forge_top_unlit",
+    "front": "rosia:block/mana_forge/mana_forge_front_unlit",
+    "side": "rosia:block/mana_forge/mana_forge_side_unlit",
+    "bottom": "rosia:block/machine_frame"
+  }
+}
