@@ -70,7 +70,7 @@ public class ManaForgeScreen extends BlockEntityScreen<ManaForgeBlockEntity, Man
         int stored = (int) (height * (blockEntity.getCurrentMana() / (float) blockEntity.getMaxMana()));
         if (menu.getBlockEntity().getCurrentMana() > 0)
         {
-            graphics.fillGradient(X, Y + (height - stored), X + width, Y + height, 0xffb51500, 0xff600b00);
+            graphics.fillGradient(X, Y + (height - stored), X + width, Y + height, 0xff00FFDD, 0xff00A8DD);
         }
     }
 

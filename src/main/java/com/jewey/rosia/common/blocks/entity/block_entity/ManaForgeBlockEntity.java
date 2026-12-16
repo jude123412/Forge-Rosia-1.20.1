@@ -330,7 +330,6 @@ public class ManaForgeBlockEntity extends TickableInventoryBlockEntity<ItemStack
     @Override
     public void onLoadAdditional()
     {
-        super.onLoadAdditional();
         manaReceiverCap = LazyOptional.of(() -> this);
     }
 
