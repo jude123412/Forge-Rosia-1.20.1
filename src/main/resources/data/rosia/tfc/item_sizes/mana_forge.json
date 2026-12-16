@@ -1,0 +1,13 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "botania"
+    }
+  ],
+  "ingredient": {
+    "item": "rosia:mana_forge"
+  },
+  "size": "very_large",
+  "weight": "very_heavy"
+}

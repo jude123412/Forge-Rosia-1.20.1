@@ -5,6 +5,7 @@ import com.jewey.rosia.screen.*;
 import com.jewey.rosia.util.ModItemProperties;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 public class ClientSetup
@@ -25,7 +26,8 @@ public class ClientSetup
         MenuScreens.register(ModContainerTypes.EXTRUDING_MACHINE.get(), ExtrudingMachineScreen::new);
         MenuScreens.register(ModContainerTypes.ROLLING_MACHINE.get(), RollingMachineScreen::new);
         MenuScreens.register(ModContainerTypes.ELECTRIC_FORGE.get(), ElectricForgeScreen::new);
-        MenuScreens.register(ModContainerTypes.MANA_FORGE.get(), ManaForgeScreen::new);
+        if (ModList.get().isLoaded("botania"))
+            MenuScreens.register(ModContainerTypes.MANA_FORGE.get(), ManaForgeScreen::new);
         MenuScreens.register(ModContainerTypes.ELECTRIC_GRILL.get(), ElectricGrillScreen::new);
         MenuScreens.register(ModContainerTypes.FRIDGE.get(), FridgeScreen::new);
         MenuScreens.register(ModContainerTypes.CHARCOAL_KILN.get(), CharcoalKilnScreen::new);

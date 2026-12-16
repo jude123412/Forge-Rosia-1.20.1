@@ -13,6 +13,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.network.IContainerFactory;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
@@ -65,9 +66,19 @@ public class ModContainerTypes
             .<ElectricForgeBlockEntity, ElectricForgeContainer>registerBlock("electric_forge", ModBlockEntities.ELECTRIC_FORGE_BLOCK_ENTITY,
                     ElectricForgeContainer::create);
 
-    public static final RegistryObject<MenuType<ManaForgeContainer>> MANA_FORGE = ModContainerTypes
-            .<ManaForgeBlockEntity, ManaForgeContainer>registerBlock("mana_forge", ModBlockEntities.MANA_FORGE_BLOCK_ENTITY,
+    public static final RegistryObject<MenuType<ManaForgeContainer>> MANA_FORGE;
+
+    static
+    {
+        if (ModList.get().isLoaded("botania"))
+        {
+            MANA_FORGE = ModContainerTypes.<ManaForgeBlockEntity, ManaForgeContainer>registerBlock("mana_forge", ModBlockEntities.MANA_FORGE_BLOCK_ENTITY,
                     ManaForgeContainer::create);
+        } else
+        {
+            MANA_FORGE = null;
+        }
+    }
 
     public static final RegistryObject<MenuType<NickelIronBatteryContainer>> NICKEL_IRON_BATTERY = ModContainerTypes
             .<NickelIronBatteryBlockEntity, NickelIronBatteryContainer>registerBlock("nickel_iron_battery", ModBlockEntities.NICKEL_IRON_BATTERY_BLOCK_ENTITY,

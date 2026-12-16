@@ -1,0 +1,35 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "botania"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "IRI",
+    "MCM",
+    "ITI"
+  ],
+  "key": {
+    "I": {
+      "item": "rosia:invar_sheet"
+    },
+    "R": {
+      "item": "botania:rune_fire"
+    },
+    "M": {
+      "item": "botania:manasteel_ingot"
+    },
+    "C": {
+      "item": "rosia:machine_frame"
+    },
+    "T": {
+      "item": "botania:terrasteel_ingot"
+    }
+  },
+  "result": {
+    "item": "rosia:mana_forge",
+    "count": 1
+  }
+}

@@ -92,8 +92,7 @@ public class ManaForgeBlockEntity extends TickableInventoryBlockEntity<ItemStack
         burnTemperature = 0;
         lastPlayerTick = Integer.MIN_VALUE;
         syncableData = new IntArrayBuilder().add(() -> (int) temperature, value -> temperature = value)
-                .add(() -> (int) burnTemperature, value -> burnTemperature = value)
-                .add(() -> this.MANA, value -> this.MANA = value);
+                .add(() -> (int) burnTemperature, value -> burnTemperature = value).add(() -> this.MANA, value -> this.MANA = value);
 
         Arrays.fill(cachedRecipes, null);
 
@@ -239,7 +238,8 @@ public class ManaForgeBlockEntity extends TickableInventoryBlockEntity<ItemStack
         }
     }
 
-    public int getMaxMana() {
+    public int getMaxMana()
+    {
         return 1000;
     }
 
@@ -320,8 +320,10 @@ public class ManaForgeBlockEntity extends TickableInventoryBlockEntity<ItemStack
     }
 
     @Override
-    public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if (cap == BotaniaForgeCapabilities.MANA_RECEIVER) {
+    public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side)
+    {
+        if (cap == BotaniaForgeCapabilities.MANA_RECEIVER)
+        {
             return manaReceiverCap.cast();
         }
         return super.getCapability(cap, side);

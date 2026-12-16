@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -58,8 +59,18 @@ public class ModBlockEntities
     public static final RegistryObject<BlockEntityType<ElectricForgeBlockEntity>> ELECTRIC_FORGE_BLOCK_ENTITY = register("electric_forge_block_entity",
             ElectricForgeBlockEntity::new, ModBlocks.ELECTRIC_FORGE);
 
-    public static final RegistryObject<BlockEntityType<ManaForgeBlockEntity>> MANA_FORGE_BLOCK_ENTITY = register("mana_forge_block_entity",
-            ManaForgeBlockEntity::new, ModBlocks.MANA_FORGE);
+    public static final RegistryObject<BlockEntityType<ManaForgeBlockEntity>> MANA_FORGE_BLOCK_ENTITY;
+
+    static
+    {
+        if (ModList.get().isLoaded("botania"))
+        {
+            MANA_FORGE_BLOCK_ENTITY = register("mana_forge_block_entity", ManaForgeBlockEntity::new, ModBlocks.MANA_FORGE);
+        } else
+        {
+            MANA_FORGE_BLOCK_ENTITY = null;
+        }
+    }
 
     public static final RegistryObject<BlockEntityType<ElectricGrillBlockEntity>> ELECTRIC_GRILL_BLOCK_ENTITY = register("electric_grill_block_entity",
             ElectricGrillBlockEntity::new, ModBlocks.ELECTRIC_GRILL);

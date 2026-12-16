@@ -126,7 +126,7 @@ public class EnergySyncS2CPacket
                     blockEntity.setEnergyLevel(energy);
                 }
             }
-            if(Minecraft.getInstance().level.getBlockEntity(pos) instanceof ManaForgeBlockEntity blockEntity)
+            if (Minecraft.getInstance().level.getBlockEntity(pos) instanceof ManaForgeBlockEntity blockEntity)
             {
                 blockEntity.setManaLevel(energy);
 

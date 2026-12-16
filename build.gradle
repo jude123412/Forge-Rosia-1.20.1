@@ -156,7 +156,7 @@ dependencies {
     // implementation "curse.maven:tfc-302973:${tfc_version}"
     // Optional Denepdency with Botania
     compileOnly(fg.deobf("curse.maven:botania-225643:${botania_version}"))
-    runtimeOnly(fg.deobf("curse.maven:botania-225643:${botania_version}"))
+    // runtimeOnly(fg.deobf("curse.maven:botania-225643:${botania_version}"))
 
     // For more info:
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html

@@ -17,6 +17,10 @@
     "rosia:extruding_machine",
     "rosia:rolling_machine",
     "rosia:electric_forge",
+    {
+      "id": "rosia:mana_forge",
+      "required": false
+    },
     "rosia:electric_grill",
     "rosia:fridge",
     "rosia:electric_lantern",

@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -112,10 +113,21 @@ public class ModBlocks
                     .lightLevel((state) -> state.getValue(electric_forge.HEAT) * 2).pathType(BlockPathTypes.DAMAGE_FIRE)
                     .blockEntity(ModBlockEntities.ELECTRIC_FORGE_BLOCK_ENTITY).serverTicks(ElectricForgeBlockEntity::serverTick)));
 
-    public static final Supplier<? extends Block> MANA_FORGE = registerBlock("mana_forge",
-            () -> new mana_forge(ExtendedProperties.of(MapColor.METAL).strength(5f).requiresCorrectToolForDrops().randomTicks().sound(SoundType.METAL)
-                    .lightLevel((state) -> state.getValue(mana_forge.HEAT) * 2).pathType(BlockPathTypes.DAMAGE_FIRE)
-                    .blockEntity(ModBlockEntities.MANA_FORGE_BLOCK_ENTITY).serverTicks(ManaForgeBlockEntity::serverTick)));
+    public static final Supplier<? extends Block> MANA_FORGE;
+
+    static
+    {
+        if (ModList.get().isLoaded("botania"))
+        {
+            MANA_FORGE = registerBlock("mana_forge",
+                    () -> new mana_forge(ExtendedProperties.of(MapColor.METAL).strength(5f).requiresCorrectToolForDrops().noLootTable().randomTicks()
+                            .sound(SoundType.METAL).lightLevel((state) -> state.getValue(mana_forge.HEAT) * 2).pathType(BlockPathTypes.DAMAGE_FIRE)
+                            .blockEntity(ModBlockEntities.MANA_FORGE_BLOCK_ENTITY).serverTicks(ManaForgeBlockEntity::serverTick)));
+        } else
+        {
+            MANA_FORGE = null;
+        }
+    }
 
     public static final Supplier<? extends Block> BOILING_CAULDRON = registerBlock("boiling_cauldron",
             () -> new boiling_cauldron(ExtendedProperties.of(MapColor.METAL).strength(5f).requiresCorrectToolForDrops().randomTicks().sound(SoundType.METAL)
