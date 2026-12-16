@@ -11,7 +11,8 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.network.PacketDistributor;
 
-public class ProspectingKitBrushOverlay extends Button {
+public class ProspectingKitBrushOverlay extends Button
+{
     public int step;
     public ProspectingKitBrushOverlay(int step, int guiLeft, int guiTop)
     {
@@ -28,8 +29,8 @@ public class ProspectingKitBrushOverlay extends Button {
         RenderSystem.setShaderTexture(0, ProspectingKitScreen.TEXTURE);
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
 
-        //render overlay
-        if(step < 4)
+        // render overlay
+        if (step < 4)
         {
             pGuiGraphics.blit(ProspectingKitScreen.TEXTURE, getX(), getY(), 176, 19 + (step * 57), 72, 56, 256, 256);
         }

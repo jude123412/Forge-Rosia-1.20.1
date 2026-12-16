@@ -3,6 +3,7 @@ package com.jewey.rosia.screen.button.nickel_iron_battery;
 import com.jewey.rosia.common.blocks.entity.block_entity.NickelIronBatteryBlockEntity;
 import com.jewey.rosia.screen.NickelIronBatteryScreen;
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.Objects;
 import net.dries007.tfc.client.RenderHelpers;
 import net.dries007.tfc.network.PacketHandler;
 import net.dries007.tfc.network.ScreenButtonPacket;
@@ -13,10 +14,8 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.network.PacketDistributor;
 
-import java.util.Objects;
-
-
-public class NickelIronBatteryEnergyOutputToggle extends Button {
+public class NickelIronBatteryEnergyOutputToggle extends Button
+{
     private final NickelIronBatteryBlockEntity battery;
 
     public NickelIronBatteryEnergyOutputToggle(NickelIronBatteryBlockEntity battery, int guiLeft, int guiTop)

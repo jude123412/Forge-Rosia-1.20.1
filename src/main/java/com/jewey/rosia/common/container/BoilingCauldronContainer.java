@@ -15,7 +15,6 @@ public class BoilingCauldronContainer extends BlockEntityContainer<BoilingCauldr
     public final BoilingCauldronBlockEntity blockEntity;
     private FluidStack fluidStack;
 
-
     public static BoilingCauldronContainer create(BoilingCauldronBlockEntity boiler, Inventory playerInventory, int windowId)
     {
         return new BoilingCauldronContainer(boiler, windowId).init(playerInventory, 20);
@@ -36,8 +35,8 @@ public class BoilingCauldronContainer extends BlockEntityContainer<BoilingCauldr
     {
         blockEntity.getCapability(Capabilities.ITEM).ifPresent(handler -> {
             int index = 0;
-            addSlot(new CallbackSlot(blockEntity, handler, index++, 98, 26)); //Fluid in
-            addSlot(new CallbackSlot(blockEntity, handler, index, 98, 48)); //Ingredient
+            addSlot(new CallbackSlot(blockEntity, handler, index++, 98, 26)); // Fluid in
+            addSlot(new CallbackSlot(blockEntity, handler, index, 98, 48)); // Ingredient
         });
     }
 
@@ -45,17 +44,19 @@ public class BoilingCauldronContainer extends BlockEntityContainer<BoilingCauldr
     protected boolean moveStack(ItemStack stack, int slotIndex)
     {
         return switch (typeOf(slotIndex))
-                {
-                    case MAIN_INVENTORY, HOTBAR -> !moveItemStackTo(stack, BoilingCauldronBlockEntity.SLOT_FLUID_CONTAINER_IN,
-                            BoilingCauldronBlockEntity.SLOT_INGREDIENT_IN + 1, false);
-                    case CONTAINER -> !moveItemStackTo(stack, containerSlots, slots.size(), false);
-                };
+        {
+            case MAIN_INVENTORY, HOTBAR ->
+                !moveItemStackTo(stack, BoilingCauldronBlockEntity.SLOT_FLUID_CONTAINER_IN, BoilingCauldronBlockEntity.SLOT_INGREDIENT_IN + 1, false);
+            case CONTAINER -> !moveItemStackTo(stack, containerSlots, slots.size(), false);
+        };
     }
 
-    public void setFluid(FluidStack fluidStack) {
+    public void setFluid(FluidStack fluidStack)
+    {
         this.fluidStack = fluidStack;
     }
-    public FluidStack getFluidStack() {
+    public FluidStack getFluidStack()
+    {
         return fluidStack;
     }
 
@@ -67,11 +68,22 @@ public class BoilingCauldronContainer extends BlockEntityContainer<BoilingCauldr
         {
             final ItemStack stack = slot.getItem(); // The item in the current slot
             final ItemStack original = stack.copy(); // The original amount in the slot
-            if (moveStack(stack, index)) {return ItemStack.EMPTY;}
-            if (stack.getCount() == original.getCount()) {return ItemStack.EMPTY;}
+            if (moveStack(stack, index))
+            {
+                return ItemStack.EMPTY;
+            }
+            if (stack.getCount() == original.getCount())
+            {
+                return ItemStack.EMPTY;
+            }
             // Handle updates
-            if (stack.isEmpty()) {slot.set(ItemStack.EMPTY);}
-            else {slot.setChanged();}
+            if (stack.isEmpty())
+            {
+                slot.set(ItemStack.EMPTY);
+            } else
+            {
+                slot.setChanged();
+            }
             slot.onTake(player, stack);
             return original;
         }
@@ -79,7 +91,8 @@ public class BoilingCauldronContainer extends BlockEntityContainer<BoilingCauldr
     }
 
     @Override
-    public boolean stillValid(Player pPlayer) {
+    public boolean stillValid(Player pPlayer)
+    {
         return true;
     }
 }

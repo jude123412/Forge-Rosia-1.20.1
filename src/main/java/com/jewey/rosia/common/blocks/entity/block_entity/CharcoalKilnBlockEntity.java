@@ -1,9 +1,12 @@
 package com.jewey.rosia.common.blocks.entity.block_entity;
 
+import static com.jewey.rosia.Rosia.MOD_ID;
+
 import com.jewey.rosia.common.blocks.block.charcoal_kiln;
 import com.jewey.rosia.common.blocks.entity.ModBlockEntities;
 import com.jewey.rosia.common.capabilities.TimerCapability;
 import com.jewey.rosia.common.container.CharcoalKilnContainer;
+import javax.annotation.Nullable;
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.blockentities.TickableInventoryBlockEntity;
 import net.dries007.tfc.config.TFCConfig;
@@ -12,7 +15,7 @@ import net.dries007.tfc.util.calendar.Calendars;
 import net.dries007.tfc.util.calendar.ICalendarTickable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
@@ -27,25 +30,25 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
-
-import static com.jewey.rosia.Rosia.MOD_ID;
-
 public class CharcoalKilnBlockEntity extends TickableInventoryBlockEntity<ItemStackHandler> implements ICalendarTickable, MenuProvider
 {
-    private final ItemStackHandler itemHandler = new ItemStackHandler(4) {
+    private final ItemStackHandler itemHandler = new ItemStackHandler(4)
+    {
         @Override
-        protected void onContentsChanged(int slot) {
+        protected void onContentsChanged(int slot)
+        {
             setChanged();
         }
     };
 
     @Override
-    public boolean isItemValid(int slot, @NotNull ItemStack stack) {
+    public boolean isItemValid(int slot, @NotNull ItemStack stack)
+    {
         return Helpers.isItem(stack.getItem(), TFCTags.Items.LOG_PILE_LOGS);
     }
 
-    public @NotNull Component getDisplayName() {
+    public @NotNull Component getDisplayName()
+    {
         return NAME;
     }
 
@@ -53,7 +56,6 @@ public class CharcoalKilnBlockEntity extends TickableInventoryBlockEntity<ItemSt
     public static final int SLOT_MAX = 3;
 
     private static final Component NAME = Component.translatable(MOD_ID + ".block_entity.charcoal_kiln");
-
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, CharcoalKilnBlockEntity kiln)
     {
@@ -67,51 +69,63 @@ public class CharcoalKilnBlockEntity extends TickableInventoryBlockEntity<ItemSt
 
         if (charcoal_kiln.isValid(level, pos))
         {
-            if (state.getValue(charcoal_kiln.LIT)) {
-                if (kiln.burnTicks <= 0) {
+            if (state.getValue(charcoal_kiln.LIT))
+            {
+                if (kiln.burnTicks <= 0)
+                {
                     convert(kiln);
                     level.setBlock(pos, state.setValue(charcoal_kiln.LIT, false), 3);
                 }
-                if (kiln.burnTicks > 0) {
+                if (kiln.burnTicks > 0)
+                {
                     kiln.burnTicks -= 1; // Count down
                 }
             }
-        }
-        else if (state.getValue(charcoal_kiln.LIT)) {
+        } else if (state.getValue(charcoal_kiln.LIT))
+        {
             fail(kiln);
             level.setBlock(pos, state.setValue(charcoal_kiln.LIT, false), 3);
         }
     }
 
-    public static void convert(CharcoalKilnBlockEntity kiln) {
-        for (int slot = SLOT_MIN; slot <= SLOT_MAX; slot++) {
+    public static void convert(CharcoalKilnBlockEntity kiln)
+    {
+        for (int slot = SLOT_MIN; slot <= SLOT_MAX; slot++)
+        {
             final ItemStack inputStack = kiln.inventory.getStackInSlot(slot);
             final int amount = Mth.clamp((int) (kiln.inventory.getStackInSlot(slot).getCount() * 0.75), 1, 8); // Return 75% to charcoal
             final ItemStack charStack = new ItemStack(Items.CHARCOAL, amount);
-            if (!inputStack.isEmpty() && Helpers.isItem(inputStack.getItem(), TFCTags.Items.LOG_PILE_LOGS)) {
+            if (!inputStack.isEmpty() && Helpers.isItem(inputStack.getItem(), TFCTags.Items.LOG_PILE_LOGS))
+            {
                 kiln.inventory.setStackInSlot(slot, charStack);
             }
         }
     }
 
-    public static void fail(CharcoalKilnBlockEntity kiln) {
-        for (int slot = SLOT_MIN; slot <= SLOT_MAX; slot++) {
+    public static void fail(CharcoalKilnBlockEntity kiln)
+    {
+        for (int slot = SLOT_MIN; slot <= SLOT_MAX; slot++)
+        {
             final ItemStack inputStack = kiln.inventory.getStackInSlot(slot);
             final int amount = Mth.clamp((int) (kiln.inventory.getStackInSlot(slot).getCount() * 0.5), 1, 8); // Return 50% of logs
             final ItemStack newStack = new ItemStack(kiln.inventory.getStackInSlot(slot).getItem(), amount);
-            if (!inputStack.isEmpty() && Helpers.isItem(inputStack.getItem(), TFCTags.Items.LOG_PILE_LOGS)) {
+            if (!inputStack.isEmpty() && Helpers.isItem(inputStack.getItem(), TFCTags.Items.LOG_PILE_LOGS))
+            {
                 kiln.inventory.setStackInSlot(slot, newStack);
             }
         }
         kiln.burnTicks = 0;
     }
 
-    public boolean light(BlockState state, CharcoalKilnBlockEntity kiln) {
+    public boolean light(BlockState state, CharcoalKilnBlockEntity kiln)
+    {
         if (!state.getValue(charcoal_kiln.LIT))
         {
-            for (int slot = SLOT_MIN; slot <= SLOT_MAX; slot++) {
+            for (int slot = SLOT_MIN; slot <= SLOT_MAX; slot++)
+            {
                 final ItemStack inputStack = kiln.inventory.getStackInSlot(slot);
-                if (!inputStack.isEmpty() && Helpers.isItem(inputStack.getItem(), TFCTags.Items.LOG_PILE_LOGS)) {
+                if (!inputStack.isEmpty() && Helpers.isItem(inputStack.getItem(), TFCTags.Items.LOG_PILE_LOGS))
+                {
                     level.setBlock(worldPosition, state.setValue(charcoal_kiln.LIT, true), 3);
                     kiln.burnTicks = getDuration();
                     litTick = Calendars.get(level).getTicks();
@@ -122,11 +136,10 @@ public class CharcoalKilnBlockEntity extends TickableInventoryBlockEntity<ItemSt
         return false;
     }
 
-    public int getDuration() {
+    public int getDuration()
+    {
         return (int) (TFCConfig.SERVER.charcoalTicks.get() * 0.75); // Default time 18hr * 75% = 13.5hr
     }
-
-
 
     private boolean needsSlotUpdate = false;
     private int burnTicks; // Ticks remaining on the conversion
@@ -151,13 +164,13 @@ public class CharcoalKilnBlockEntity extends TickableInventoryBlockEntity<ItemSt
         CharcoalKilnBlockEntity kiln = new CharcoalKilnBlockEntity(getBlockPos(), state);
         if (state.getValue(charcoal_kiln.LIT))
         {
-            TimerCapability.Remainder remainder =
-                    TimerCapability.stepTicks(ticks, burnTicks);
+            TimerCapability.Remainder remainder = TimerCapability.stepTicks(ticks, burnTicks);
 
             burnTicks = remainder.burnTicks();
             needsSlotUpdate = true;
 
-            if (remainder.ticks() > 0) {
+            if (remainder.ticks() > 0)
+            {
                 convert(kiln);
                 state.setValue(charcoal_kiln.LIT, false);
             }
@@ -165,15 +178,16 @@ public class CharcoalKilnBlockEntity extends TickableInventoryBlockEntity<ItemSt
     }
 
     @Override
-    public long getLastCalendarUpdateTick() {
+    public long getLastCalendarUpdateTick()
+    {
         return lastPlayerTick;
     }
 
     @Override
-    public void setLastCalendarUpdateTick(long l) {
+    public void setLastCalendarUpdateTick(long l)
+    {
         lastPlayerTick = l;
     }
-
 
     public float getBurnTicks()
     {
@@ -205,9 +219,11 @@ public class CharcoalKilnBlockEntity extends TickableInventoryBlockEntity<ItemSt
         super.saveAdditional(nbt);
     }
 
-    public void drops() {
+    public void drops()
+    {
         SimpleContainer inventory = new SimpleContainer(itemHandler.getSlots());
-        for (int i = 0; i < itemHandler.getSlots(); i++) {
+        for (int i = 0; i < itemHandler.getSlots(); i++)
+        {
             inventory.setItem(i, itemHandler.getStackInSlot(i));
         }
 
@@ -222,11 +238,13 @@ public class CharcoalKilnBlockEntity extends TickableInventoryBlockEntity<ItemSt
     }
 
     @Override
-    public int getSlotStackLimit(int slot) {
+    public int getSlotStackLimit(int slot)
+    {
         return 8;
     }
 
-    public long getRemainingTicks() {
+    public long getRemainingTicks()
+    {
         return getDuration() - getTicksSinceLit();
     }
 
@@ -237,7 +255,8 @@ public class CharcoalKilnBlockEntity extends TickableInventoryBlockEntity<ItemSt
     }
 
     @Override
-    public void clearContent() {
+    public void clearContent()
+    {
 
     }
 }

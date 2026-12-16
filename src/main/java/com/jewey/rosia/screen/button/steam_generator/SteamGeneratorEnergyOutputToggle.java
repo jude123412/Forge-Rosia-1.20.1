@@ -3,6 +3,7 @@ package com.jewey.rosia.screen.button.steam_generator;
 import com.jewey.rosia.common.blocks.entity.block_entity.SteamGeneratorBlockEntity;
 import com.jewey.rosia.screen.SteamGeneratorScreen;
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.Objects;
 import net.dries007.tfc.client.RenderHelpers;
 import net.dries007.tfc.network.PacketHandler;
 import net.dries007.tfc.network.ScreenButtonPacket;
@@ -13,10 +14,8 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.network.PacketDistributor;
 
-import java.util.Objects;
-
-
-public class SteamGeneratorEnergyOutputToggle extends Button {
+public class SteamGeneratorEnergyOutputToggle extends Button
+{
     private final SteamGeneratorBlockEntity generator;
 
     public SteamGeneratorEnergyOutputToggle(SteamGeneratorBlockEntity generator, int guiLeft, int guiTop)

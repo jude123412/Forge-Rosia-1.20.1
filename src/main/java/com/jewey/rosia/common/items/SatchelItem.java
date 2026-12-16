@@ -2,14 +2,15 @@ package com.jewey.rosia.common.items;
 
 import com.jewey.rosia.common.capabilities.food.RosiaFoodTraits;
 import com.jewey.rosia.common.container.ModContainerProviders;
-import net.dries007.tfc.common.TFCTags;
+import java.util.List;
+import java.util.Optional;
+import javax.annotation.Nullable;
 import net.dries007.tfc.common.capabilities.*;
 import net.dries007.tfc.common.capabilities.food.FoodCapability;
 import net.dries007.tfc.common.capabilities.heat.HeatCapability;
 import net.dries007.tfc.common.capabilities.heat.HeatHandler;
 import net.dries007.tfc.common.capabilities.heat.IHeat;
 import net.dries007.tfc.common.capabilities.size.ItemSizeManager;
-import net.dries007.tfc.common.container.ISlotCallback;
 import net.dries007.tfc.common.container.TFCContainerProviders;
 import net.dries007.tfc.common.recipes.HeatingRecipe;
 import net.dries007.tfc.common.recipes.inventory.ItemStackInventory;
@@ -42,12 +43,8 @@ import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-
-public class SatchelItem extends Item {
+public class SatchelItem extends Item
+{
     @Nullable
     public static VesselLike getInventoryVessel(ItemStack stack)
     {
@@ -77,8 +74,10 @@ public class SatchelItem extends Item {
                     final ItemStack leftover = slot.safeInsert(extracted);
                     if (!leftover.isEmpty())
                     {
-                        // We can't simulate the `safeInsert` above, so we have to revert whatever leftover was obtained here
-                        // Insert should be safe, because the previous extract extracted a full stack, and so should leave the slot empty
+                        // We can't simulate the `safeInsert` above, so we have to revert whatever
+                        // leftover was obtained here
+                        // Insert should be safe, because the previous extract extracted a full stack,
+                        // and so should leave the slot empty
                         vessel.insertItem(i, leftover, false);
 
                         // Update slots, if we're in a crafting menu, to update output slots. See #2378
@@ -95,7 +94,8 @@ public class SatchelItem extends Item {
     public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack carried, Slot slot, ClickAction action, Player player, SlotAccess carriedSlot)
     {
         final VesselLike vessel = getInventoryVessel(stack);
-        if (vessel != null && TFCConfig.SERVER.enableSmallVesselInventoryInteraction.get() && !player.isCreative() && action == ClickAction.SECONDARY && slot.allowModification(player))
+        if (vessel != null && TFCConfig.SERVER.enableSmallVesselInventoryInteraction.get() && !player.isCreative() && action == ClickAction.SECONDARY
+                && slot.allowModification(player))
         {
             if (!carried.isEmpty())
             {
@@ -121,8 +121,7 @@ public class SatchelItem extends Item {
                     player.containerMenu.slotsChanged(slot.container);
                     return true;
                 }
-            }
-            else
+            } else
             {
                 for (int i = SLOTS - 1; i >= 0; i--)
                 {
@@ -155,17 +154,14 @@ public class SatchelItem extends Item {
                     if (vessel.getTemperature() > 0)
                     {
                         player.displayClientMessage(Component.translatable("tfc.tooltip.small_vessel.inventory_too_hot"), true);
-                    }
-                    else
+                    } else
                     {
                         ModContainerProviders.LEATHER_SATCHEL.openScreen(serverPlayer, hand);
                     }
-                }
-                else if (vessel.mode() == VesselLike.Mode.MOLTEN_ALLOY)
+                } else if (vessel.mode() == VesselLike.Mode.MOLTEN_ALLOY)
                 {
                     TFCContainerProviders.MOLD_LIKE_ALLOY.openScreen(serverPlayer, hand);
-                }
-                else
+                } else
                 {
                     player.displayClientMessage(Component.translatable("tfc.tooltip.small_vessel.alloy_solid"), true);
                 }
@@ -201,14 +197,22 @@ public class SatchelItem extends Item {
         return 1;
     }
 
-    static class VesselCapability implements VesselLike, ICapabilityProvider, INBTSerializable<CompoundTag>, DelegateItemHandler, DelegateHeatHandler, SimpleFluidHandler
+    static class VesselCapability
+            implements
+                VesselLike,
+                ICapabilityProvider,
+                INBTSerializable<CompoundTag>,
+                DelegateItemHandler,
+                DelegateHeatHandler,
+                SimpleFluidHandler
     {
         private final ItemStack stack;
         private final LazyOptional<VesselCapability> capability;
 
         private final ItemStackHandler inventory;
         private final Alloy alloy;
-        private final HeatHandler heat; // Since we cannot heat individual items (no tick() method), we only use a heat value for the container
+        private final HeatHandler heat; // Since we cannot heat individual items (no tick() method), we only use a heat
+                                        // value for the container
         private final int capacity;
 
         private final HeatingRecipe[] cachedRecipes; // Recipes for each of the four slots in the inventory
@@ -274,11 +278,12 @@ public class SatchelItem extends Item {
             if (alloy.isEmpty())
             {
                 return Mode.INVENTORY;
-            }
-            else
+            } else
             {
-                // Since the temperature here is not cached, we cannot cache the mode, and instead have to calculate it on demand
-                // The alloy result here is cached internally, and the temperature should be quick (since it queries the alloy heat handler)
+                // Since the temperature here is not cached, we cannot cache the mode, and
+                // instead have to calculate it on demand
+                // The alloy result here is cached internally, and the temperature should be
+                // quick (since it queries the alloy heat handler)
                 final Metal result = alloy.getResult();
                 return getTemperature() >= result.getMeltTemperature() ? Mode.MOLTEN_ALLOY : Mode.SOLID_ALLOY;
             }
@@ -300,14 +305,16 @@ public class SatchelItem extends Item {
                 final Mode mode = mode();
                 switch (mode)
                 {
-                    case INVENTORY -> {
+                    case INVENTORY ->
+                    {
                         if (!TFCConfig.CLIENT.displayItemContentsAsImages.get())
                         {
                             text.add(Component.translatable("tfc.tooltip.small_vessel.contents").withStyle(ChatFormatting.DARK_GREEN));
                             Helpers.addInventoryTooltipInfo(inventory, text);
                         }
                     }
-                    case MOLTEN_ALLOY, SOLID_ALLOY -> {
+                    case MOLTEN_ALLOY, SOLID_ALLOY ->
+                    {
                         text.add(Component.translatable("tfc.tooltip.small_vessel.contents").withStyle(ChatFormatting.DARK_GREEN));
                         text.add(Tooltips.fluidUnitsAndCapacityOf(alloy.getResult().getDisplayName(), alloy.getAmount(), capacity)
                                 .append(Tooltips.moltenOrSolid(isMolten())));
@@ -448,8 +455,9 @@ public class SatchelItem extends Item {
         }
 
         /**
-         * Called when a change to the inventory, or heat, indicates that the recipes should be re-checked for completion
-         * Note: this does not update the recipes themselves.
+         * Called when a change to the inventory, or heat, indicates that the recipes
+         * should be re-checked for completion Note: this does not update the recipes
+         * themselves.
          */
         private void updateInventoryMelting()
         {
@@ -464,7 +472,8 @@ public class SatchelItem extends Item {
                     final HeatingRecipe recipe = cachedRecipes[i];
                     if (recipe.isValidTemperature(heat.getTemperature()))
                     {
-                        // Melt item, add the contents to the alloy. Excess solids are placed into the inventory, more than can fit is voided.
+                        // Melt item, add the contents to the alloy. Excess solids are placed into the
+                        // inventory, more than can fit is voided.
                         final ItemStack outputStack = recipe.assembleStacked(inventory, getSlotStackLimit(i), recipe.getChance());
                         final FluidStack outputFluid = recipe.assembleFluid(inventory);
 
@@ -504,7 +513,9 @@ public class SatchelItem extends Item {
             inventory.deserializeNBT(tag.getCompound("inventory"));
             alloy.deserializeNBT(tag.getCompound("alloy"));
 
-            // Additionally, we need to update the contents of our cached recipes. Since we can experience modification (copy) which will invalidate our cache, that would not trigger setAndUpdateSlots
+            // Additionally, we need to update the contents of our cached recipes. Since we
+            // can experience modification (copy) which will invalidate our cache, that
+            // would not trigger setAndUpdateSlots
             for (int i = 0; i < inventory.getSlots(); i++)
             {
                 final ItemStack stack = inventory.getStackInSlot(i);
@@ -526,19 +537,22 @@ public class SatchelItem extends Item {
                 if (heat != null)
                 {
                     count += stack.getCount();
-                    valueFromItems += heat.getHeatCapacity() * stack.getCount(); // heat capacity is always assumed to be stack size = 1, so we have to multiply here
+                    valueFromItems += heat.getHeatCapacity() * stack.getCount(); // heat capacity is always assumed to be stack size = 1, so we have to multiply
+                                                                                 // here
                 }
             }
             if (count > 0)
             {
                 // Vessel has (item) contents
-                // Instead of an ideal mixture, we weight slightly so that heating items in a vessel is more efficient than heating individually.
+                // Instead of an ideal mixture, we weight slightly so that heating items in a
+                // vessel is more efficient than heating individually.
                 value += valueFromItems * 0.7f + (valueFromItems / count) * 0.3f;
             }
 
             if (!alloy.isEmpty())
             {
-                // Bias so that larger quantities of liquid cool faster (relative to a perfect mixture)
+                // Bias so that larger quantities of liquid cool faster (relative to a perfect
+                // mixture)
                 value += alloy.getHeatCapacity(0.7f);
             }
 
@@ -556,47 +570,56 @@ public class SatchelItem extends Item {
         }
 
         @Override
-        public int getContainerSize() {
+        public int getContainerSize()
+        {
             return 0;
         }
 
         @Override
-        public boolean isEmpty() {
+        public boolean isEmpty()
+        {
             return false;
         }
 
         @Override
-        public ItemStack getItem(int pSlot) {
+        public ItemStack getItem(int pSlot)
+        {
             return null;
         }
 
         @Override
-        public ItemStack removeItem(int pSlot, int pAmount) {
+        public ItemStack removeItem(int pSlot, int pAmount)
+        {
             return null;
         }
 
         @Override
-        public ItemStack removeItemNoUpdate(int pSlot) {
+        public ItemStack removeItemNoUpdate(int pSlot)
+        {
             return null;
         }
 
         @Override
-        public void setItem(int pSlot, ItemStack pStack) {
+        public void setItem(int pSlot, ItemStack pStack)
+        {
 
         }
 
         @Override
-        public void setChanged() {
+        public void setChanged()
+        {
 
         }
 
         @Override
-        public boolean stillValid(Player pPlayer) {
+        public boolean stillValid(Player pPlayer)
+        {
             return true;
         }
 
         @Override
-        public void clearContent() {
+        public void clearContent()
+        {
 
         }
     }

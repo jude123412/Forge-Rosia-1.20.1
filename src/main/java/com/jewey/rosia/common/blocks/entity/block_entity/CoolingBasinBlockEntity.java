@@ -1,9 +1,12 @@
 package com.jewey.rosia.common.blocks.entity.block_entity;
 
+import static com.jewey.rosia.Rosia.MOD_ID;
+
 import com.jewey.rosia.common.blocks.entity.ModBlockEntities;
 import com.jewey.rosia.common.container.CoolingBasinContainer;
 import com.jewey.rosia.networking.ModMessages;
 import com.jewey.rosia.networking.packet.FluidSyncS2CPacket;
+import javax.annotation.Nullable;
 import net.dries007.tfc.client.particle.TFCParticles;
 import net.dries007.tfc.common.blockentities.TickableInventoryBlockEntity;
 import net.dries007.tfc.common.capabilities.Capabilities;
@@ -34,12 +37,10 @@ import net.minecraftforge.fluids.capability.templates.FluidTank;
 import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
-
-import static com.jewey.rosia.Rosia.MOD_ID;
-
-public class CoolingBasinBlockEntity extends TickableInventoryBlockEntity<ItemStackHandler> {
-    public @NotNull Component getDisplayName() {
+public class CoolingBasinBlockEntity extends TickableInventoryBlockEntity<ItemStackHandler>
+{
+    public @NotNull Component getDisplayName()
+    {
         return NAME;
     }
     public static final int SLOT_FLUID_CONTAINER_IN = 0;
@@ -48,33 +49,36 @@ public class CoolingBasinBlockEntity extends TickableInventoryBlockEntity<ItemSt
 
     private static final Component NAME = Component.translatable(MOD_ID + ".block_entity.cooling_basin");
 
-    public static void serverTick(Level level, BlockPos pos, BlockState state, CoolingBasinBlockEntity basin) {
+    public static void serverTick(Level level, BlockPos pos, BlockState state, CoolingBasinBlockEntity basin)
+    {
         basin.checkForLastTickSync();
 
-        if(basin.FLUID_TANK.getFluidAmount() > 1)
+        if (basin.FLUID_TANK.getFluidAmount() > 1)
         {
-            for(int i = 1; i <= 9; i++)
+            for (int i = 1; i <= 9; i++)
             {
                 ItemStack stack = basin.inventory.getStackInSlot(i);
                 stack.getCapability(HeatCapability.CAPABILITY).ifPresent(cap -> {
                     // Update temperature of item
                     float itemTemp = cap.getTemperature();
-                    if(itemTemp > 0)
+                    if (itemTemp > 0)
                     {
                         cap.setTemperature(Math.max(itemTemp - 5, 0)); // Don't go below 0
                         basin.FLUID_TANK.drain(1, IFluidHandler.FluidAction.EXECUTE);
-                        if(basin.soundCooldownTicks == 0)
+                        if (basin.soundCooldownTicks == 0)
                         {
                             Helpers.playSound(level, basin.getBlockPos(), SoundEvents.FIRE_EXTINGUISH);
                             basin.soundCooldownTicks = 10;
-                            if(level instanceof ServerLevel server)
+                            if (level instanceof ServerLevel server)
                             {
                                 final double x = pos.getX() + 0.5;
                                 final double y = pos.getY();
                                 final double z = pos.getZ() + 0.5;
                                 final RandomSource random = level.getRandom();
-                                server.sendParticles(TFCParticles.BUBBLE.get(), x + random.nextFloat() * 0.375 - 0.1875, y + 15f / 16f, z + random.nextFloat() * 0.375 - 0.1875, 6, 0, 0, 0, 1);
-                                server.sendParticles(TFCParticles.STEAM.get(), x + random.nextFloat() * 0.375 - 0.1875, y + 15f / 16f, z + random.nextFloat() * 0.375 - 0.1875, 6, 0, 0, 0, 1);
+                                server.sendParticles(TFCParticles.BUBBLE.get(), x + random.nextFloat() * 0.375 - 0.1875, y + 15f / 16f,
+                                        z + random.nextFloat() * 0.375 - 0.1875, 6, 0, 0, 0, 1);
+                                server.sendParticles(TFCParticles.STEAM.get(), x + random.nextFloat() * 0.375 - 0.1875, y + 15f / 16f,
+                                        z + random.nextFloat() * 0.375 - 0.1875, 6, 0, 0, 0, 1);
                             }
                         }
                     }
@@ -82,38 +86,43 @@ public class CoolingBasinBlockEntity extends TickableInventoryBlockEntity<ItemSt
             }
         }
 
-        if(basin.soundCooldownTicks > 0)
+        if (basin.soundCooldownTicks > 0)
         {
             basin.soundCooldownTicks--;
         }
 
-        //Transfer fluid from item in slot 0 to FLUID_TANK
-        if(hasFluidItemInSourceSlot(basin)) {
+        // Transfer fluid from item in slot 0 to FLUID_TANK
+        if (hasFluidItemInSourceSlot(basin))
+        {
             transferItemFluidToFluidTank(basin);
         }
     }
 
-    private static void transferItemFluidToFluidTank(CoolingBasinBlockEntity basin) {
+    private static void transferItemFluidToFluidTank(CoolingBasinBlockEntity basin)
+    {
         basin.inventory.getStackInSlot(0).getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).ifPresent(handler -> {
             int drainAmount = Math.min(basin.FLUID_TANK.getSpace(), 1000);
 
             FluidStack stack = handler.drain(drainAmount, IFluidHandler.FluidAction.SIMULATE);
-            //Check if the fluid is valid and is the same as any current fluid in tank
-            if(basin.FLUID_TANK.isFluidValid(stack)
-                    && (basin.FLUID_TANK.getFluid().containsFluid(stack) || basin.FLUID_TANK.getFluid().containsFluid(FluidStack.EMPTY))) {
+            // Check if the fluid is valid and is the same as any current fluid in tank
+            if (basin.FLUID_TANK.isFluidValid(stack)
+                    && (basin.FLUID_TANK.getFluid().containsFluid(stack) || basin.FLUID_TANK.getFluid().containsFluid(FluidStack.EMPTY)))
+            {
                 stack = handler.drain(drainAmount, IFluidHandler.FluidAction.EXECUTE);
                 fillTankWithFluid(basin, stack, handler.getContainer());
             }
         });
     }
 
-    private static void fillTankWithFluid(CoolingBasinBlockEntity basin, FluidStack stack, ItemStack container) {
+    private static void fillTankWithFluid(CoolingBasinBlockEntity basin, FluidStack stack, ItemStack container)
+    {
         basin.FLUID_TANK.fill(stack, IFluidHandler.FluidAction.EXECUTE);
         basin.inventory.extractItem(0, 1, false);
         basin.inventory.insertItem(0, container, false);
     }
 
-    private static boolean hasFluidItemInSourceSlot(CoolingBasinBlockEntity basin) {
+    private static boolean hasFluidItemInSourceSlot(CoolingBasinBlockEntity basin)
+    {
         return basin.inventory.getStackInSlot(0).getCount() > 0;
     }
 
@@ -125,7 +134,8 @@ public class CoolingBasinBlockEntity extends TickableInventoryBlockEntity<ItemSt
     @Override
     public int getSlotStackLimit(int slot)
     {
-        return switch (slot) {
+        return switch (slot)
+        {
             case 0 -> 1;
             default -> super.getSlotStackLimit(slot);
         };
@@ -139,15 +149,16 @@ public class CoolingBasinBlockEntity extends TickableInventoryBlockEntity<ItemSt
         return CoolingBasinContainer.create(this, player.getInventory(), containerId);
     }
 
-
     @Override
-    public void onLoadAdditional() {
+    public void onLoadAdditional()
+    {
         super.onLoadAdditional();
         lazyFluidHandler = LazyOptional.of(() -> FLUID_TANK);
     }
 
     @Override
-    public void invalidateCaps() {
+    public void invalidateCaps()
+    {
         super.invalidateCaps();
         lazyFluidHandler.invalidate();
     }
@@ -166,9 +177,11 @@ public class CoolingBasinBlockEntity extends TickableInventoryBlockEntity<ItemSt
         super.saveAdditional(nbt);
     }
 
-    public void drops() {
+    public void drops()
+    {
         SimpleContainer inventory = new SimpleContainer(itemHandler.getSlots());
-        for (int i = 0; i < itemHandler.getSlots(); i++) {
+        for (int i = 0; i < itemHandler.getSlots(); i++)
+        {
             inventory.setItem(i, itemHandler.getStackInSlot(i));
         }
 
@@ -179,27 +192,33 @@ public class CoolingBasinBlockEntity extends TickableInventoryBlockEntity<ItemSt
     @Override
     public <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side)
     {
-        if(cap == ForgeCapabilities.FLUID_HANDLER) {
+        if (cap == ForgeCapabilities.FLUID_HANDLER)
+        {
             return lazyFluidHandler.cast();
         }
         return super.getCapability(cap, side);
     }
 
-    private final ItemStackHandler itemHandler = new ItemStackHandler(10) {
+    private final ItemStackHandler itemHandler = new ItemStackHandler(10)
+    {
         @Override
-        protected void onContentsChanged(int slot) {
+        protected void onContentsChanged(int slot)
+        {
             setChanged();
         }
 
         @Override
-        public boolean isItemValid(int slot, @NotNull ItemStack stack) {  //Use for hopper interaction
+        public boolean isItemValid(int slot, @NotNull ItemStack stack)
+        { // Use for hopper interaction
             return false;
         }
     };
 
     @Override
-    public boolean isItemValid(int slot, @NotNull ItemStack stack) {  //Use for player interaction
-        return switch (slot) {
+    public boolean isItemValid(int slot, @NotNull ItemStack stack)
+    { // Use for player interaction
+        return switch (slot)
+        {
             case 0 -> Helpers.mightHaveCapability(stack, Capabilities.FLUID_ITEM);
             default -> super.isItemValid(slot, stack);
         };
@@ -209,36 +228,44 @@ public class CoolingBasinBlockEntity extends TickableInventoryBlockEntity<ItemSt
      * Fluid stuff
      */
 
-    private final FluidTank FLUID_TANK = new FluidTank(10000) {
+    private final FluidTank FLUID_TANK = new FluidTank(10000)
+    {
         @Override
-        protected void onContentsChanged() {
+        protected void onContentsChanged()
+        {
             setChanged();
-            if(!level.isClientSide()) {
+            if (!level.isClientSide())
+            {
                 ModMessages.sendToClients(new FluidSyncS2CPacket(this.fluid, worldPosition));
             }
         }
 
         @Override
-        public boolean isFluidValid(FluidStack stack) {
+        public boolean isFluidValid(FluidStack stack)
+        {
             return stack.getFluid() == Fluids.WATER;
         }
     };
 
-    public void setFluid(FluidStack stack){
+    public void setFluid(FluidStack stack)
+    {
         this.FLUID_TANK.setFluid(stack);
     }
 
-    public FluidStack getFluidStack() {
+    public FluidStack getFluidStack()
+    {
         return this.FLUID_TANK.getFluid();
     }
 
-    public IFluidHandler getFluidStorage() {
+    public IFluidHandler getFluidStorage()
+    {
         return FLUID_TANK;
     }
 
     private LazyOptional<IFluidHandler> lazyFluidHandler = LazyOptional.empty();
 
-    public float render() {
+    public float render()
+    {
         return (float) FLUID_TANK.getFluidAmount() / (float) FLUID_TANK.getCapacity();
     }
 }

@@ -1,11 +1,14 @@
 package com.jewey.rosia.common.blocks.entity.block_entity;
 
+import static com.jewey.rosia.Rosia.MOD_ID;
+
 import com.jewey.rosia.common.blocks.entity.ModBlockEntities;
 import com.jewey.rosia.common.container.WaterPumpContainer;
 import com.jewey.rosia.networking.ModMessages;
 import com.jewey.rosia.networking.packet.EnergySyncS2CPacket;
 import com.jewey.rosia.networking.packet.FluidSyncS2CPacket;
 import com.jewey.rosia.util.ModEnergyStorage;
+import javax.annotation.Nullable;
 import net.dries007.tfc.common.blockentities.InventoryBlockEntity;
 import net.dries007.tfc.common.blockentities.TickableInventoryBlockEntity;
 import net.dries007.tfc.common.capabilities.DelegateItemHandler;
@@ -42,13 +45,11 @@ import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
+public class WaterPumpBlockEntity extends TickableInventoryBlockEntity<WaterPumpBlockEntity.PumpInventory> implements ICalendarTickable
+{
 
-import static com.jewey.rosia.Rosia.MOD_ID;
-
-public class WaterPumpBlockEntity extends TickableInventoryBlockEntity<WaterPumpBlockEntity.PumpInventory> implements ICalendarTickable {
-
-    public @NotNull Component getDisplayName() {
+    public @NotNull Component getDisplayName()
+    {
         return NAME;
     }
 
@@ -59,11 +60,13 @@ public class WaterPumpBlockEntity extends TickableInventoryBlockEntity<WaterPump
 
     private LazyOptional<IItemHandler> lazyItemHandler = LazyOptional.empty();
 
-    public static void serverTick(Level level, BlockPos pos, BlockState state, WaterPumpBlockEntity pump) {
+    public static void serverTick(Level level, BlockPos pos, BlockState state, WaterPumpBlockEntity pump)
+    {
         pump.checkForLastTickSync();
         pump.checkForCalendarUpdate();
 
-        if (pump.needsRecipeUpdate) {
+        if (pump.needsRecipeUpdate)
+        {
             pump.needsRecipeUpdate = false;
         }
 
@@ -77,11 +80,13 @@ public class WaterPumpBlockEntity extends TickableInventoryBlockEntity<WaterPump
             pump.markForSync();
         }
 
-        if (hasFluidItemInSourceSlot(pump)) {
+        if (hasFluidItemInSourceSlot(pump))
+        {
             transferItemFluidToFluidTank(pump);
             pump.markForSync();
         }
-        //Output fluid on block sides if pump has energy (even though the process is free)
+        // Output fluid on block sides if pump has energy (even though the process is
+        // free)
         if (pump.ENERGY_STORAGE.getEnergyStored() >= ENERGY_REQ)
         {
             pump.outputFluid();
@@ -92,25 +97,29 @@ public class WaterPumpBlockEntity extends TickableInventoryBlockEntity<WaterPump
     private static final int ENERGY_REQ = 1; // Energy cost to pump water
     private static final int FILL_AMOUNT = 30; // How much water is pumped per tick
 
-    private static void transferItemFluidToFluidTank(WaterPumpBlockEntity pump) {
+    private static void transferItemFluidToFluidTank(WaterPumpBlockEntity pump)
+    {
         pump.itemHandler.getStackInSlot(0).getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).ifPresent(handler -> {
             int drainAmount = Math.min(pump.FLUID_TANK.getSpace(), 1000);
 
             FluidStack stack = handler.drain(drainAmount, IFluidHandler.FluidAction.SIMULATE);
-            if (pump.FLUID_TANK.isFluidValid(stack)) {
+            if (pump.FLUID_TANK.isFluidValid(stack))
+            {
                 stack = handler.drain(drainAmount, IFluidHandler.FluidAction.EXECUTE);
                 fillTankWithFluid(pump, stack, handler.getContainer());
             }
         });
     }
 
-    private static void fillTankWithFluid(WaterPumpBlockEntity pump, FluidStack stack, ItemStack container) {
+    private static void fillTankWithFluid(WaterPumpBlockEntity pump, FluidStack stack, ItemStack container)
+    {
         pump.FLUID_TANK.fill(stack, IFluidHandler.FluidAction.EXECUTE);
         pump.itemHandler.extractItem(0, 1, false);
         pump.itemHandler.insertItem(0, container, false);
     }
 
-    private static boolean hasFluidItemInSourceSlot(WaterPumpBlockEntity pump) {
+    private static boolean hasFluidItemInSourceSlot(WaterPumpBlockEntity pump)
+    {
         return pump.itemHandler.getStackInSlot(0).getCount() > 0;
     }
 
@@ -119,7 +128,8 @@ public class WaterPumpBlockEntity extends TickableInventoryBlockEntity<WaterPump
     private float ticks;
     private long lastUpdateTick; // for ICalendarTickable
 
-    public WaterPumpBlockEntity(BlockPos pos, BlockState state) {
+    public WaterPumpBlockEntity(BlockPos pos, BlockState state)
+    {
         super(ModBlockEntities.WATER_PUMP_BLOCK_ENTITY.get(), pos, state, PumpInventory::new, NAME);
 
         needsRecipeUpdate = true;
@@ -129,44 +139,48 @@ public class WaterPumpBlockEntity extends TickableInventoryBlockEntity<WaterPump
         syncableData = new IntArrayBuilder();
     }
 
-    public ContainerData getSyncableData() {
+    public ContainerData getSyncableData()
+    {
         return syncableData;
     }
 
-
     @Override
-    public void onCalendarUpdate(long ticks) {
+    public void onCalendarUpdate(long ticks)
+    {
         assert level != null;
 
     }
 
     @Override
-    public long getLastCalendarUpdateTick() {
+    public long getLastCalendarUpdateTick()
+    {
         return lastUpdateTick;
     }
 
     @Override
-    public void setLastCalendarUpdateTick(long l) {
+    public void setLastCalendarUpdateTick(long l)
+    {
         lastUpdateTick = l;
     }
 
     @Override
-    public int getSlotStackLimit(int slot) {
+    public int getSlotStackLimit(int slot)
+    {
         return 1;
     }
 
-
     @Nullable
     @Override
-    public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
+    public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player)
+    {
         ModMessages.sendToClients(new EnergySyncS2CPacket(this.ENERGY_STORAGE.getEnergyStored(), getBlockPos()));
         ModMessages.sendToClients(new FluidSyncS2CPacket(this.getFluidStack(), worldPosition));
         return WaterPumpContainer.create(this, player.getInventory(), containerId);
     }
 
-
     @Override
-    public void onLoadAdditional() {
+    public void onLoadAdditional()
+    {
         super.onLoadAdditional();
         lazyItemHandler = LazyOptional.of(() -> itemHandler);
         lazyEnergyHandler = LazyOptional.of(() -> ENERGY_STORAGE);
@@ -174,14 +188,16 @@ public class WaterPumpBlockEntity extends TickableInventoryBlockEntity<WaterPump
     }
 
     @Override
-    public void invalidateCaps() {
+    public void invalidateCaps()
+    {
         super.invalidateCaps();
         lazyEnergyHandler.invalidate();
         lazyFluidHandler.invalidate();
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt) {
+    public void loadAdditional(CompoundTag nbt)
+    {
         lastUpdateTick = nbt.getLong("lastUpdateTick");
         needsRecipeUpdate = true;
         ENERGY_STORAGE.setEnergy(nbt.getInt("energy"));
@@ -191,7 +207,8 @@ public class WaterPumpBlockEntity extends TickableInventoryBlockEntity<WaterPump
     }
 
     @Override
-    public void saveAdditional(CompoundTag nbt) {
+    public void saveAdditional(CompoundTag nbt)
+    {
         nbt.putLong("lastUpdateTick", lastUpdateTick);
         nbt.putInt("energy", ENERGY_STORAGE.getEnergyStored());
         nbt.putFloat("ticks", ticks);
@@ -199,9 +216,11 @@ public class WaterPumpBlockEntity extends TickableInventoryBlockEntity<WaterPump
         super.saveAdditional(nbt);
     }
 
-    public void drops() {
+    public void drops()
+    {
         SimpleContainer inventory = new SimpleContainer(itemHandler.getSlots());
-        for (int i = 0; i < itemHandler.getSlots(); i++) {
+        for (int i = 0; i < itemHandler.getSlots(); i++)
+        {
             inventory.setItem(i, itemHandler.getStackInSlot(i));
         }
 
@@ -210,84 +229,104 @@ public class WaterPumpBlockEntity extends TickableInventoryBlockEntity<WaterPump
 
     @NotNull
     @Override
-    public <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if (cap == ForgeCapabilities.ITEM_HANDLER) {
-            if (side == null) {
+    public <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side)
+    {
+        if (cap == ForgeCapabilities.ITEM_HANDLER)
+        {
+            if (side == null)
+            {
                 return lazyItemHandler.cast();
             }
         }
-        if (cap == ForgeCapabilities.ENERGY) {
+        if (cap == ForgeCapabilities.ENERGY)
+        {
             return lazyEnergyHandler.cast();
         }
-        if (cap == ForgeCapabilities.FLUID_HANDLER) {
+        if (cap == ForgeCapabilities.FLUID_HANDLER)
+        {
             return lazyFluidHandler.cast();
         }
         return super.getCapability(cap, side);
     }
 
-
-    private final ItemStackHandler itemHandler = new ItemStackHandler(1) {
+    private final ItemStackHandler itemHandler = new ItemStackHandler(1)
+    {
         @Override
-        protected void onContentsChanged(int slot) {
+        protected void onContentsChanged(int slot)
+        {
             setChanged();
         }
 
         @Override
-        public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-            return switch (slot) {
+        public boolean isItemValid(int slot, @NotNull ItemStack stack)
+        {
+            return switch (slot)
+            {
                 case 0 -> stack.getCapability(ForgeCapabilities.FLUID_HANDLER_ITEM).isPresent() || stack.getItem() instanceof BucketItem;
                 default -> super.isItemValid(slot, stack);
             };
         }
     };
 
-    public IFluidHandler getFluidStorage() {
+    public IFluidHandler getFluidStorage()
+    {
         return FLUID_TANK;
     }
 
     @Override
-    public void clearContent() {
+    public void clearContent()
+    {
 
     }
 
-    public static class PumpInventory implements DelegateItemHandler, INBTSerializable<CompoundTag> {
+    public static class PumpInventory implements DelegateItemHandler, INBTSerializable<CompoundTag>
+    {
         private final WaterPumpBlockEntity pump;
 
         private final InventoryItemHandler inventory;
 
-        PumpInventory(InventoryBlockEntity<?> entity) {
+        PumpInventory(InventoryBlockEntity<?> entity)
+        {
             pump = (WaterPumpBlockEntity) entity;
             inventory = new InventoryItemHandler(entity, SLOTS);
         }
 
         @Override
-        public IItemHandlerModifiable getItemHandler() {
+        public IItemHandlerModifiable getItemHandler()
+        {
             return inventory;
         }
 
         @Override
-        public CompoundTag serializeNBT() {
+        public CompoundTag serializeNBT()
+        {
             final CompoundTag nbt = new CompoundTag();
             nbt.put("inventory", inventory.serializeNBT());
             return nbt;
         }
 
         @Override
-        public void deserializeNBT(CompoundTag nbt) {
+        public void deserializeNBT(CompoundTag nbt)
+        {
             inventory.deserializeNBT(nbt.getCompound("inventory"));
         }
     }
 
-    public void outputFluid() {
-        if (this.FLUID_TANK.getFluidAmount() >= 0) {
-            for (final var direction : Direction.values()) {
+    public void outputFluid()
+    {
+        if (this.FLUID_TANK.getFluidAmount() >= 0)
+        {
+            for (final var direction : Direction.values())
+            {
                 final BlockEntity neighbor = this.level.getBlockEntity(this.worldPosition.relative(direction));
-                if (neighbor == null) {
+                if (neighbor == null)
+                {
                     continue;
                 }
 
                 neighbor.getCapability(ForgeCapabilities.FLUID_HANDLER, direction.getOpposite()).ifPresent(storage -> {
-                    if (neighbor != this && storage.getFluidInTank(1).getAmount() < storage.getTankCapacity(1)) {
+                    if (neighbor != this && storage.getFluidInTank(1).getAmount() < storage.getTankCapacity(1))
+                    {
                         final int canReceive = Math.min(storage.getTankCapacity(1) - storage.getFluidInTank(1).getAmount(), FILL_AMOUNT);
                         FluidStack toSendFluid = WaterPumpBlockEntity.this.FLUID_TANK.drain(canReceive, IFluidHandler.FluidAction.EXECUTE);
                         storage.fill(toSendFluid, IFluidHandler.FluidAction.EXECUTE);
@@ -303,10 +342,11 @@ public class WaterPumpBlockEntity extends TickableInventoryBlockEntity<WaterPump
      * Energy stuff
      */
 
-
-    private final ModEnergyStorage ENERGY_STORAGE = new ModEnergyStorage(800, 10) {
+    private final ModEnergyStorage ENERGY_STORAGE = new ModEnergyStorage(800, 10)
+    {
         @Override
-        public void onEnergyChanged() {
+        public void onEnergyChanged()
+        {
             setChanged();
             ModMessages.sendToClients(new EnergySyncS2CPacket(this.energy, getBlockPos()));
         }
@@ -314,12 +354,13 @@ public class WaterPumpBlockEntity extends TickableInventoryBlockEntity<WaterPump
 
     private LazyOptional<IEnergyStorage> lazyEnergyHandler = LazyOptional.empty();
 
-
-    public IEnergyStorage getEnergyStorage() {
+    public IEnergyStorage getEnergyStorage()
+    {
         return ENERGY_STORAGE;
     }
 
-    public void setEnergyLevel(int energy) {
+    public void setEnergyLevel(int energy)
+    {
         this.ENERGY_STORAGE.setEnergy(energy);
     }
 
@@ -327,33 +368,39 @@ public class WaterPumpBlockEntity extends TickableInventoryBlockEntity<WaterPump
      * Fluid stuff
      */
 
-
-    private final FluidTank FLUID_TANK = new FluidTank(10000) {
+    private final FluidTank FLUID_TANK = new FluidTank(10000)
+    {
         @Override
-        protected void onContentsChanged() {
+        protected void onContentsChanged()
+        {
             setChanged();
-            if (!level.isClientSide()) {
+            if (!level.isClientSide())
+            {
                 ModMessages.sendToClients(new FluidSyncS2CPacket(this.fluid, worldPosition));
             }
         }
 
         @Override
-        public boolean isFluidValid(FluidStack stack) {
+        public boolean isFluidValid(FluidStack stack)
+        {
             return stack.getFluid() == Fluids.WATER;
         }
     };
 
-    public void setFluid(FluidStack stack) {
+    public void setFluid(FluidStack stack)
+    {
         this.FLUID_TANK.setFluid(stack);
     }
 
-    public FluidStack getFluidStack() {
+    public FluidStack getFluidStack()
+    {
         return this.FLUID_TANK.getFluid();
     }
 
     private LazyOptional<IFluidHandler> lazyFluidHandler = LazyOptional.empty();
 
-    public float render() {
+    public float render()
+    {
         return (float) FLUID_TANK.getFluidAmount() / (float) FLUID_TANK.getCapacity();
     }
 }

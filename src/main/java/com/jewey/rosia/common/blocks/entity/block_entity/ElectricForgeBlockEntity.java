@@ -1,5 +1,9 @@
 package com.jewey.rosia.common.blocks.entity.block_entity;
 
+import static com.jewey.rosia.Rosia.MOD_ID;
+import static net.dries007.tfc.common.capabilities.heat.HeatCapability.adjustTempTowards;
+import static net.dries007.tfc.common.capabilities.heat.HeatCapability.targetDeviceTemp;
+
 import com.jewey.rosia.common.blocks.block.electric_forge;
 import com.jewey.rosia.common.blocks.block.fire_box;
 import com.jewey.rosia.common.blocks.entity.ModBlockEntities;
@@ -7,6 +11,8 @@ import com.jewey.rosia.common.container.ElectricForgeContainer;
 import com.jewey.rosia.networking.ModMessages;
 import com.jewey.rosia.networking.packet.EnergySyncS2CPacket;
 import com.jewey.rosia.util.ModEnergyStorage;
+import java.util.Arrays;
+import javax.annotation.Nullable;
 import net.dries007.tfc.common.blockentities.TickableInventoryBlockEntity;
 import net.dries007.tfc.common.capabilities.Capabilities;
 import net.dries007.tfc.common.capabilities.PartialItemHandler;
@@ -45,13 +51,6 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
-import java.util.Arrays;
-
-import static com.jewey.rosia.Rosia.MOD_ID;
-import static net.dries007.tfc.common.capabilities.heat.HeatCapability.adjustTempTowards;
-import static net.dries007.tfc.common.capabilities.heat.HeatCapability.targetDeviceTemp;
-
 public class ElectricForgeBlockEntity extends TickableInventoryBlockEntity<ItemStackHandler> implements ICalendarTickable, MenuProvider
 {
     public static final int SLOT_INPUT_MIN = 0;
@@ -59,18 +58,20 @@ public class ElectricForgeBlockEntity extends TickableInventoryBlockEntity<ItemS
     public static final int SLOT_EXTRA_MIN = 5;
     public static final int SLOT_EXTRA_MAX = 5;
 
-    private final ItemStackHandler itemHandler = new ItemStackHandler(6) {
+    private final ItemStackHandler itemHandler = new ItemStackHandler(6)
+    {
         @Override
-        protected void onContentsChanged(int slot) {
+        protected void onContentsChanged(int slot)
+        {
             setChanged();
         }
     };
-    public @NotNull Component getDisplayName() {
+    public @NotNull Component getDisplayName()
+    {
         return NAME;
     }
 
     private static final Component NAME = Component.translatable(MOD_ID + ".block_entity.electric_forge");
-
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, ElectricForgeBlockEntity forge)
     {
@@ -108,7 +109,7 @@ public class ElectricForgeBlockEntity extends TickableInventoryBlockEntity<ItemS
                     float itemTemp = cap.getTemperature();
                     if (forge.temperature > itemTemp)
                     {
-                        HeatCapability.addTemp(cap, forge.temperature, 6); //Heat items quicker (3 -> 6) 2x speed
+                        HeatCapability.addTemp(cap, forge.temperature, 6); // Heat items quicker (3 -> 6) 2x speed
                     }
 
                     // Handle possible melting, or conversion (if reach 1599 = pit kiln temperature)
@@ -129,7 +130,7 @@ public class ElectricForgeBlockEntity extends TickableInventoryBlockEntity<ItemS
                 forge.markForSync();
             }
         }
-        if(state.getValue(fire_box.HEAT) == 0 && forge.burnTemperature != 0)
+        if (state.getValue(fire_box.HEAT) == 0 && forge.burnTemperature != 0)
         {
             level.setBlock(pos, state.setValue(electric_forge.HEAT, 1), Block.UPDATE_ALL);
         }
@@ -155,62 +156,75 @@ public class ElectricForgeBlockEntity extends TickableInventoryBlockEntity<ItemS
         }
     }
 
-    public InteractionResult upTemp(ServerPlayer player, int i){
-        if (ENERGY_STORAGE.getEnergyStored() > 0) {
+    public InteractionResult upTemp(ServerPlayer player, int i)
+    {
+        if (ENERGY_STORAGE.getEnergyStored() > 0)
+        {
             burnTemperature = Mth.clamp(burnTemperature + i, 0, 1550);
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
     }
-    public InteractionResult downTemp(ServerPlayer player, int i){
-        if (ENERGY_STORAGE.getEnergyStored() > 0) {
+    public InteractionResult downTemp(ServerPlayer player, int i)
+    {
+        if (ENERGY_STORAGE.getEnergyStored() > 0)
+        {
             burnTemperature = Mth.clamp(burnTemperature - i, 0, 1550);
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
     }
-    public InteractionResult setTemp0(ServerPlayer player, int i){
+    public InteractionResult setTemp0(ServerPlayer player, int i)
+    {
         burnTemperature = i;
         return InteractionResult.SUCCESS;
     }
 
-    public static float adjustDeviceTemp(float temp, float baseTarget, int airTicks, boolean isRaining) {
+    public static float adjustDeviceTemp(float temp, float baseTarget, int airTicks, boolean isRaining)
+    {
         float target = targetDeviceTemp(baseTarget, airTicks, isRaining);
-        if (temp != target) {
-            float deltaPositive = 2.0F;     // Raise temperature 2x faster (ON)
-            float deltaNegative = 6.0F;     // Lower temperature 6x faster (OFF)
+        if (temp != target)
+        {
+            float deltaPositive = 2.0F; // Raise temperature 2x faster (ON)
+            float deltaNegative = 6.0F; // Lower temperature 6x faster (OFF)
 
             return adjustTempTowards(temp, target, deltaPositive, deltaNegative);
-        } else {
+        } else
+        {
             return target;
         }
     }
 
     @Override
-    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @org.jetbrains.annotations.Nullable Direction side) {
-        if(cap == ForgeCapabilities.ENERGY) {
+    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @org.jetbrains.annotations.Nullable Direction side)
+    {
+        if (cap == ForgeCapabilities.ENERGY)
+        {
             return lazyEnergyHandler.cast();
         }
         return super.getCapability(cap, side);
     }
 
-    private final ModEnergyStorage ENERGY_STORAGE = new ModEnergyStorage(1000, 50) {
+    private final ModEnergyStorage ENERGY_STORAGE = new ModEnergyStorage(1000, 50)
+    {
         @Override
-        public void onEnergyChanged() {
+        public void onEnergyChanged()
+        {
             setChanged();
             ModMessages.sendToClients(new EnergySyncS2CPacket(this.energy, getBlockPos()));
         }
     };
     private LazyOptional<IEnergyStorage> lazyEnergyHandler = LazyOptional.empty();
 
-    public IEnergyStorage getEnergyStorage() {
+    public IEnergyStorage getEnergyStorage()
+    {
         return ENERGY_STORAGE;
     }
 
-    public void setEnergyLevel(int energy) {
+    public void setEnergyLevel(int energy)
+    {
         this.ENERGY_STORAGE.setEnergy(energy);
     }
-
 
     protected final ContainerData syncableData;
     private final HeatingRecipe[] cachedRecipes = new HeatingRecipe[5];
@@ -231,25 +245,27 @@ public class ElectricForgeBlockEntity extends TickableInventoryBlockEntity<ItemS
 
         Arrays.fill(cachedRecipes, null);
 
-        sidedInventory
-                .on(new PartialItemHandler(inventory).insert(0, 1, 2, 3, 4), Direction.UP)
+        sidedInventory.on(new PartialItemHandler(inventory).insert(0, 1, 2, 3, 4), Direction.UP)
                 .on(new PartialItemHandler(inventory).extract(0, 1, 2, 3, 4), Direction.DOWN)
                 .on(new PartialItemHandler(inventory).insert(SLOT_EXTRA_MAX).extract(SLOT_EXTRA_MAX), Direction.Plane.HORIZONTAL);
     }
 
     @Override
-    public void onCalendarUpdate(long ticks) {}
+    public void onCalendarUpdate(long ticks)
+    {
+    }
 
     @Override
-    public long getLastCalendarUpdateTick() {
+    public long getLastCalendarUpdateTick()
+    {
         return lastPlayerTick;
     }
 
     @Override
-    public void setLastCalendarUpdateTick(long l) {
+    public void setLastCalendarUpdateTick(long l)
+    {
         lastPlayerTick = l;
     }
-
 
     public ContainerData getSyncableData()
     {
@@ -274,12 +290,14 @@ public class ElectricForgeBlockEntity extends TickableInventoryBlockEntity<ItemS
     }
 
     @Override
-    public void onLoadAdditional() {
+    public void onLoadAdditional()
+    {
         lazyEnergyHandler = LazyOptional.of(() -> ENERGY_STORAGE);
     }
 
     @Override
-    public void invalidateCaps()  {
+    public void invalidateCaps()
+    {
         super.invalidateCaps();
         lazyEnergyHandler.invalidate();
     }
@@ -304,9 +322,11 @@ public class ElectricForgeBlockEntity extends TickableInventoryBlockEntity<ItemS
         super.saveAdditional(nbt);
     }
 
-    public void drops() {
+    public void drops()
+    {
         SimpleContainer inventory = new SimpleContainer(itemHandler.getSlots());
-        for (int i = 0; i < itemHandler.getSlots(); i++) {
+        for (int i = 0; i < itemHandler.getSlots(); i++)
+        {
             inventory.setItem(i, itemHandler.getStackInSlot(i));
         }
 
@@ -333,8 +353,7 @@ public class ElectricForgeBlockEntity extends TickableInventoryBlockEntity<ItemS
         if (slot <= SLOT_INPUT_MAX)
         {
             return Helpers.mightHaveCapability(stack, HeatCapability.CAPABILITY) && !Helpers.mightHaveCapability(stack, FoodCapability.CAPABILITY);
-        }
-        else
+        } else
         {
             return Helpers.mightHaveCapability(stack, Capabilities.FLUID_ITEM, HeatCapability.CAPABILITY);
         }
@@ -356,10 +375,11 @@ public class ElectricForgeBlockEntity extends TickableInventoryBlockEntity<ItemS
                 for (int slot = SLOT_EXTRA_MIN; slot <= SLOT_EXTRA_MAX; slot++)
                 {
                     fluidStack = Helpers.mergeOutputFluidIntoSlot(this.inventory, fluidStack, itemTemperature, slot);
-                    if (fluidStack.isEmpty()) break;
+                    if (fluidStack.isEmpty())
+                        break;
                 }
 
-                FoodCapability.applyTrait(outputStack, FoodTraits.CHARCOAL_GRILLED); //Food shouldn't be allowed but... just in case
+                FoodCapability.applyTrait(outputStack, FoodTraits.CHARCOAL_GRILLED); // Food shouldn't be allowed but... just in case
                 this.inventory.setStackInSlot(startIndex, outputStack);
             }
         });
@@ -381,7 +401,8 @@ public class ElectricForgeBlockEntity extends TickableInventoryBlockEntity<ItemS
     }
 
     @Override
-    public void clearContent() {
+    public void clearContent()
+    {
 
     }
 }

@@ -1,5 +1,8 @@
 package com.jewey.rosia.integration.jade;
 
+import static net.dries007.tfc.compat.jade.common.BlockEntityTooltips.heat;
+import static net.dries007.tfc.compat.jade.common.BlockEntityTooltips.timeLeft;
+
 import com.jewey.rosia.common.blocks.block.*;
 import com.jewey.rosia.common.blocks.entity.block_entity.*;
 import net.dries007.tfc.common.capabilities.heat.HeatCapability;
@@ -8,10 +11,8 @@ import net.dries007.tfc.compat.jade.common.RegisterCallback;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
 
-import static net.dries007.tfc.compat.jade.common.BlockEntityTooltips.heat;
-import static net.dries007.tfc.compat.jade.common.BlockEntityTooltips.timeLeft;
-
-public class RosiaBlockEntityTooltips {
+public class RosiaBlockEntityTooltips
+{
     public static void register(RegisterCallback<BlockEntityTooltip, Block> callback)
     {
         callback.register("kiln", KILN, charcoal_kiln.class);

@@ -1,5 +1,7 @@
 package com.jewey.rosia.common.container;
 
+import static com.jewey.rosia.common.blocks.entity.block_entity.FireBoxBlockEntity.SLOT_FUEL_MIN;
+
 import com.jewey.rosia.common.blocks.entity.block_entity.FireBoxBlockEntity;
 import net.dries007.tfc.common.capabilities.Capabilities;
 import net.dries007.tfc.common.container.BlockEntityContainer;
@@ -8,8 +10,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-
-import static com.jewey.rosia.common.blocks.entity.block_entity.FireBoxBlockEntity.SLOT_FUEL_MIN;
 
 public class FireBoxContainer extends BlockEntityContainer<FireBoxBlockEntity>
 {
@@ -29,11 +29,10 @@ public class FireBoxContainer extends BlockEntityContainer<FireBoxBlockEntity>
     protected boolean moveStack(ItemStack stack, int slotIndex)
     {
         return switch (typeOf(slotIndex))
-                {
-                    case MAIN_INVENTORY, HOTBAR -> !moveItemStackTo(stack, SLOT_FUEL_MIN,
-                            FireBoxBlockEntity.SLOT_FUEL_MAX + 1, false);
-                    case CONTAINER -> !moveItemStackTo(stack, containerSlots, slots.size(), false);
-                };
+        {
+            case MAIN_INVENTORY, HOTBAR -> !moveItemStackTo(stack, SLOT_FUEL_MIN, FireBoxBlockEntity.SLOT_FUEL_MAX + 1, false);
+            case CONTAINER -> !moveItemStackTo(stack, containerSlots, slots.size(), false);
+        };
     }
 
     @Override
@@ -45,7 +44,7 @@ public class FireBoxContainer extends BlockEntityContainer<FireBoxBlockEntity>
             addSlot(new CallbackSlot(blockEntity, handler, index++, 80, 60));
             addSlot(new CallbackSlot(blockEntity, handler, index++, 62, 57));
             addSlot(new CallbackSlot(blockEntity, handler, index++, 98, 57));
-            //output for wood ash
+            // output for wood ash
             addSlot(new CallbackSlot(blockEntity, handler, index, 125, 76));
 
         });
@@ -59,11 +58,22 @@ public class FireBoxContainer extends BlockEntityContainer<FireBoxBlockEntity>
         {
             final ItemStack stack = slot.getItem(); // The item in the current slot
             final ItemStack original = stack.copy(); // The original amount in the slot
-            if (moveStack(stack, index)) {return ItemStack.EMPTY;}
-            if (stack.getCount() == original.getCount()) {return ItemStack.EMPTY;}
+            if (moveStack(stack, index))
+            {
+                return ItemStack.EMPTY;
+            }
+            if (stack.getCount() == original.getCount())
+            {
+                return ItemStack.EMPTY;
+            }
             // Handle updates
-            if (stack.isEmpty()) {slot.set(ItemStack.EMPTY);}
-            else {slot.setChanged();}
+            if (stack.isEmpty())
+            {
+                slot.set(ItemStack.EMPTY);
+            } else
+            {
+                slot.setChanged();
+            }
             slot.onTake(player, stack);
             return original;
         }
@@ -71,7 +81,8 @@ public class FireBoxContainer extends BlockEntityContainer<FireBoxBlockEntity>
     }
 
     @Override
-    public boolean stillValid(Player pPlayer) {
+    public boolean stillValid(Player pPlayer)
+    {
         return true;
     }
 }

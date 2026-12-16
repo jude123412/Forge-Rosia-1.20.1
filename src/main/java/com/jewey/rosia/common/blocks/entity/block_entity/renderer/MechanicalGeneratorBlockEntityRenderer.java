@@ -15,9 +15,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class MechanicalGeneratorBlockEntityRenderer implements BlockEntityRenderer<MechanicalGeneratorBlockEntity> {
+public class MechanicalGeneratorBlockEntityRenderer implements BlockEntityRenderer<MechanicalGeneratorBlockEntity>
+{
     @Override
-    public void render(MechanicalGeneratorBlockEntity generator, float partialTicks, PoseStack stack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+    public void render(MechanicalGeneratorBlockEntity generator, float partialTicks, PoseStack stack, MultiBufferSource bufferSource, int packedLight,
+            int packedOverlay)
+    {
         final Level level = generator.getLevel();
         final BlockState state = generator.getBlockState();
 
@@ -39,13 +42,15 @@ public class MechanicalGeneratorBlockEntityRenderer implements BlockEntityRender
 
             stack.pushPose();
             stack.translate(0.5f, 0.5f, 0.5f);
-            switch (level.getBlockState(generator.getBlockPos()).getValue(mechanical_generator.FACING)) {
+            switch (level.getBlockState(generator.getBlockPos()).getValue(mechanical_generator.FACING))
+            {
                 case SOUTH -> stack.mulPose(Axis.YP.rotationDegrees(180));
                 case EAST -> stack.mulPose(Axis.YP.rotationDegrees(270));
                 case NORTH -> stack.mulPose(Axis.YP.rotationDegrees(0));
                 case WEST -> stack.mulPose(Axis.YP.rotationDegrees(90));
             }
-            switch (level.getBlockState(generator.getBlockPos()).getValue(mechanical_generator.FACING)) {
+            switch (level.getBlockState(generator.getBlockPos()).getValue(mechanical_generator.FACING))
+            {
                 case SOUTH, EAST -> stack.mulPose(Axis.ZN.rotation(-rotationAngle));
                 case NORTH, WEST -> stack.mulPose(Axis.ZN.rotation(rotationAngle));
             }

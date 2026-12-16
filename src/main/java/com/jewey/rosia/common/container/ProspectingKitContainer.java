@@ -12,11 +12,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
-public class ProspectingKitContainer extends ItemStackContainer  implements ButtonHandlerContainer {
+public class ProspectingKitContainer extends ItemStackContainer implements ButtonHandlerContainer
+{
     public ItemStack useStack;
     public int[] grid;
     public Item[] ore;
-    public ProspectingKitContainer(ItemStack stack, InteractionHand hand, int slot, Inventory playerInv, int windowId) {
+    public ProspectingKitContainer(ItemStack stack, InteractionHand hand, int slot, Inventory playerInv, int windowId)
+    {
         super(ModContainerTypes.PROSPECTING_KIT.get(), windowId, playerInv, stack, hand, slot);
         if (stack.getItem() instanceof ProspectingKitItem)
         {
@@ -42,7 +44,8 @@ public class ProspectingKitContainer extends ItemStackContainer  implements Butt
     }
 
     @Override
-    public void onButtonPress(int buttonID, @Nullable CompoundTag compoundTag) {
+    public void onButtonPress(int buttonID, @Nullable CompoundTag compoundTag)
+    {
     }
 
     @Override
@@ -53,11 +56,22 @@ public class ProspectingKitContainer extends ItemStackContainer  implements Butt
         {
             final ItemStack stack = slot.getItem(); // The item in the current slot
             final ItemStack original = stack.copy(); // The original amount in the slot
-            if (moveStack(stack, index)) {return ItemStack.EMPTY;}
-            if (stack.getCount() == original.getCount()) {return ItemStack.EMPTY;}
+            if (moveStack(stack, index))
+            {
+                return ItemStack.EMPTY;
+            }
+            if (stack.getCount() == original.getCount())
+            {
+                return ItemStack.EMPTY;
+            }
             // Handle updates
-            if (stack.isEmpty()) {slot.set(ItemStack.EMPTY);}
-            else {slot.setChanged();}
+            if (stack.isEmpty())
+            {
+                slot.set(ItemStack.EMPTY);
+            } else
+            {
+                slot.setChanged();
+            }
             slot.onTake(player, stack);
             return original;
         }
@@ -65,7 +79,8 @@ public class ProspectingKitContainer extends ItemStackContainer  implements Butt
     }
 
     @Override
-    public boolean stillValid(Player pPlayer) {
+    public boolean stillValid(Player pPlayer)
+    {
         return true;
     }
 }

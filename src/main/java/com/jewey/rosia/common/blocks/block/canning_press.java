@@ -27,44 +27,51 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class canning_press extends DeviceBlock {
+public class canning_press extends DeviceBlock
+{
 
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty ON = BooleanProperty.create("on");
 
-    public canning_press(ExtendedProperties properties) {
+    public canning_press(ExtendedProperties properties)
+    {
         super(properties, InventoryRemoveBehavior.DROP);
         registerDefaultState(getStateDefinition().any().setValue(ON, false));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder)
+    {
         builder.add(FACING);
         builder.add(ON);
     }
 
-    public static VoxelShape makeShapeNorth() {
+    public static VoxelShape makeShapeNorth()
+    {
         VoxelShape shape = Shapes.empty();
         shape = Shapes.join(shape, Shapes.box(0, 0, 0, 1, 0.25, 1), BooleanOp.OR);
         shape = Shapes.join(shape, Shapes.box(0, 0.25, 0.625, 1, 1, 1), BooleanOp.OR);
         shape = Shapes.join(shape, Shapes.box(0.3125, 0.6875, 0.25, 0.6875, 1, 0.625), BooleanOp.OR);
         return shape;
     }
-    public static VoxelShape makeShapeSouth() {
+    public static VoxelShape makeShapeSouth()
+    {
         VoxelShape shape = Shapes.empty();
         shape = Shapes.join(shape, Shapes.box(0, 0, 0, 1, 0.25, 1), BooleanOp.OR);
         shape = Shapes.join(shape, Shapes.box(0, 0.25, 0, 1, 1, 0.375), BooleanOp.OR);
         shape = Shapes.join(shape, Shapes.box(0.3125, 0.6875, 0.375, 0.6875, 1, 0.75), BooleanOp.OR);
         return shape;
     }
-    public static VoxelShape makeShapeWest() {
+    public static VoxelShape makeShapeWest()
+    {
         VoxelShape shape = Shapes.empty();
         shape = Shapes.join(shape, Shapes.box(0, 0, 0, 1, 0.25, 1), BooleanOp.OR);
         shape = Shapes.join(shape, Shapes.box(0.625, 0.25, 0, 1, 1, 1), BooleanOp.OR);
         shape = Shapes.join(shape, Shapes.box(0.25, 0.6875, 0.3125, 0.625, 1, 0.6875), BooleanOp.OR);
         return shape;
     }
-    public static VoxelShape makeShapeEast() {
+    public static VoxelShape makeShapeEast()
+    {
         VoxelShape shape = Shapes.empty();
         shape = Shapes.join(shape, Shapes.box(0, 0, 0, 1, 0.25, 1), BooleanOp.OR);
         shape = Shapes.join(shape, Shapes.box(0, 0.25, 0, 0.375, 1, 1), BooleanOp.OR);
@@ -76,8 +83,10 @@ public class canning_press extends DeviceBlock {
     private static final VoxelShape SHAPE_W = makeShapeWest();
     private static final VoxelShape SHAPE_E = makeShapeEast();
     @Override
-    public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
-        return switch (pState.getValue(FACING)) {
+    public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext)
+    {
+        return switch (pState.getValue(FACING))
+        {
             case SOUTH -> SHAPE_S;
             case WEST -> SHAPE_W;
             case EAST -> SHAPE_E;
@@ -86,20 +95,25 @@ public class canning_press extends DeviceBlock {
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
+    public BlockState getStateForPlacement(BlockPlaceContext context)
+    {
         return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
     @Override
-    public RenderShape getRenderShape(BlockState pState) {
+    public RenderShape getRenderShape(BlockState pState)
+    {
         return RenderShape.MODEL;
     }
 
     @Override
-    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
-        if (pState.getBlock() != pNewState.getBlock()) {
+    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving)
+    {
+        if (pState.getBlock() != pNewState.getBlock())
+        {
             BlockEntity blockEntity = pLevel.getBlockEntity(pPos);
-            if (blockEntity instanceof CanningPressBlockEntity) {
+            if (blockEntity instanceof CanningPressBlockEntity)
+            {
                 ((CanningPressBlockEntity) blockEntity).drops();
             }
         }

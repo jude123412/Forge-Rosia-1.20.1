@@ -10,14 +10,12 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraftforge.energy.IEnergyStorage;
 
 public class ElectricGrillScreen extends BlockEntityScreen<ElectricGrillBlockEntity, ElectricGrillContainer>
 {
-    public static final ResourceLocation TEXTURE =
-            new ResourceLocation(Rosia.MOD_ID,"textures/gui/electric_grill_gui.png");
+    public static final ResourceLocation TEXTURE = new ResourceLocation(Rosia.MOD_ID, "textures/gui/electric_grill_gui.png");
 
     public ElectricGrillScreen(ElectricGrillContainer container, Inventory playerInventory, Component name)
     {
@@ -27,14 +25,15 @@ public class ElectricGrillScreen extends BlockEntityScreen<ElectricGrillBlockEnt
     }
 
     @Override
-    protected void init() {
+    protected void init()
+    {
         super.init();
     }
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY)
     {
-        //render gui
+        // render gui
         RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         RenderSystem.setShaderTexture(0, TEXTURE);
@@ -42,17 +41,16 @@ public class ElectricGrillScreen extends BlockEntityScreen<ElectricGrillBlockEnt
         int y = (height - imageHeight) / 2;
         graphics.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
 
-        //render energy gradient
+        // render energy gradient
         final IEnergyStorage energy = blockEntity.getEnergyStorage();
         int height = 50;
         int width = 8;
-        int X = leftPos  + 156;
+        int X = leftPos + 156;
         int Y = topPos + 26;
-        int stored = (int)(height*(energy.getEnergyStored()/(float)energy.getMaxEnergyStored()));
-        if (menu.getBlockEntity().getEnergyStorage().getEnergyStored() > 0)  {
-            graphics.fillGradient(X, Y + (height-stored),
-                    X + width, Y + height,
-                    0xffb51500, 0xff600b00);
+        int stored = (int) (height * (energy.getEnergyStored() / (float) energy.getMaxEnergyStored()));
+        if (menu.getBlockEntity().getEnergyStorage().getEnergyStored() > 0)
+        {
+            graphics.fillGradient(X, Y + (height - stored), X + width, Y + height, 0xffb51500, 0xff600b00);
         }
     }
 
@@ -61,11 +59,11 @@ public class ElectricGrillScreen extends BlockEntityScreen<ElectricGrillBlockEnt
     {
         super.renderTooltip(graphics, mouseX, mouseY);
 
-        //render energy tooltip
+        // render energy tooltip
         if (RenderHelpers.isInside(mouseX, mouseY, leftPos + 155, topPos + 25, 10, 52))
         {
             final IEnergyStorage energy = blockEntity.getEnergyStorage();
-            final var text = Component.nullToEmpty(energy.getEnergyStored()+"/"+energy.getMaxEnergyStored()+" FE");
+            final var text = Component.nullToEmpty(energy.getEnergyStored() + "/" + energy.getMaxEnergyStored() + " FE");
             graphics.renderTooltip(font, text, mouseX, mouseY);
         }
     }

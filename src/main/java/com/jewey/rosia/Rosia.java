@@ -4,8 +4,8 @@ import com.jewey.rosia.common.blocks.ModBlocks;
 import com.jewey.rosia.common.blocks.entity.ModBlockEntities;
 import com.jewey.rosia.common.capabilities.food.RosiaFoodTraits;
 import com.jewey.rosia.common.container.ModContainerTypes;
-import com.jewey.rosia.common.fluids.ModFluids;
 import com.jewey.rosia.common.entities.ModEntities;
+import com.jewey.rosia.common.fluids.ModFluids;
 import com.jewey.rosia.common.items.ModCreativeModeTab;
 import com.jewey.rosia.common.items.ModItems;
 import com.jewey.rosia.effect.ModEffects;
@@ -29,7 +29,6 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.slf4j.Logger;
 
-
 // The value here should match an entry in the META-INF/mods.toml file
 @Mod(Rosia.MOD_ID)
 public class Rosia
@@ -38,7 +37,6 @@ public class Rosia
 
     // Directly reference a slf4j logger
     public static final Logger LOGGER = LogUtils.getLogger();
-
 
     public Rosia()
     {
@@ -63,24 +61,27 @@ public class Rosia
         // Register ourselves for server and other game events we are interested in
         MinecraftForge.EVENT_BUS.register(this);
 
-
         PacketHandler.init();
         ModEvents.init();
         ForgeEventHandler.init();
         // Client Side Only
-        if (FMLEnvironment.dist == Dist.CLIENT){
+        if (FMLEnvironment.dist == Dist.CLIENT)
+        {
             ModClientEvents.init();
         }
     }
 
-    private void setup(final FMLCommonSetupEvent event) {
+    private void setup(final FMLCommonSetupEvent event)
+    {
         ModMessages.register();
     }
 
     @Mod.EventBusSubscriber(modid = MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
-    public static class ClientModEvents {
+    public static class ClientModEvents
+    {
         @SubscribeEvent
-        public static void onClientSetup(FMLClientSetupEvent event) {
+        public static void onClientSetup(FMLClientSetupEvent event)
+        {
 
             ClientSetup.register();
         }

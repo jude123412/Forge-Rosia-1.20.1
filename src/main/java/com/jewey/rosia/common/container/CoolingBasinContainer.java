@@ -15,7 +15,6 @@ public class CoolingBasinContainer extends BlockEntityContainer<CoolingBasinBloc
     public final CoolingBasinBlockEntity blockEntity;
     private FluidStack fluidStack;
 
-
     public static CoolingBasinContainer create(CoolingBasinBlockEntity basin, Inventory playerInventory, int windowId)
     {
         return new CoolingBasinContainer(basin, windowId).init(playerInventory, 20);
@@ -33,16 +32,16 @@ public class CoolingBasinContainer extends BlockEntityContainer<CoolingBasinBloc
     protected void addContainerSlots()
     {
         blockEntity.getCapability(Capabilities.ITEM).ifPresent(handler -> {
-            addSlot(new CallbackSlot(blockEntity, handler, 0, 42, 26)); //Fluid in
-            addSlot(new CallbackSlot(blockEntity, handler, 1, 80, 26)); //Slot
-            addSlot(new CallbackSlot(blockEntity, handler, 2, 98, 26)); //Slot
-            addSlot(new CallbackSlot(blockEntity, handler, 3, 116, 26)); //Slot
-            addSlot(new CallbackSlot(blockEntity, handler, 4, 80, 44)); //Slot
-            addSlot(new CallbackSlot(blockEntity, handler, 5, 98, 44)); //Slot
-            addSlot(new CallbackSlot(blockEntity, handler, 6, 116, 44)); //Slot
-            addSlot(new CallbackSlot(blockEntity, handler, 7, 80, 62)); //Slot
-            addSlot(new CallbackSlot(blockEntity, handler, 8, 98, 62)); //Slot
-            addSlot(new CallbackSlot(blockEntity, handler, 9, 116, 62)); //Slot
+            addSlot(new CallbackSlot(blockEntity, handler, 0, 42, 26)); // Fluid in
+            addSlot(new CallbackSlot(blockEntity, handler, 1, 80, 26)); // Slot
+            addSlot(new CallbackSlot(blockEntity, handler, 2, 98, 26)); // Slot
+            addSlot(new CallbackSlot(blockEntity, handler, 3, 116, 26)); // Slot
+            addSlot(new CallbackSlot(blockEntity, handler, 4, 80, 44)); // Slot
+            addSlot(new CallbackSlot(blockEntity, handler, 5, 98, 44)); // Slot
+            addSlot(new CallbackSlot(blockEntity, handler, 6, 116, 44)); // Slot
+            addSlot(new CallbackSlot(blockEntity, handler, 7, 80, 62)); // Slot
+            addSlot(new CallbackSlot(blockEntity, handler, 8, 98, 62)); // Slot
+            addSlot(new CallbackSlot(blockEntity, handler, 9, 116, 62)); // Slot
         });
     }
 
@@ -50,17 +49,18 @@ public class CoolingBasinContainer extends BlockEntityContainer<CoolingBasinBloc
     protected boolean moveStack(ItemStack stack, int slotIndex)
     {
         return switch (typeOf(slotIndex))
-                {
-                    case MAIN_INVENTORY, HOTBAR -> !moveItemStackTo(stack, CoolingBasinBlockEntity.SLOT_FLUID_CONTAINER_IN,
-                            9 + 1, false);
-                    case CONTAINER -> !moveItemStackTo(stack, containerSlots, slots.size(), false);
-                };
+        {
+            case MAIN_INVENTORY, HOTBAR -> !moveItemStackTo(stack, CoolingBasinBlockEntity.SLOT_FLUID_CONTAINER_IN, 9 + 1, false);
+            case CONTAINER -> !moveItemStackTo(stack, containerSlots, slots.size(), false);
+        };
     }
 
-    public void setFluid(FluidStack fluidStack) {
+    public void setFluid(FluidStack fluidStack)
+    {
         this.fluidStack = fluidStack;
     }
-    public FluidStack getFluidStack() {
+    public FluidStack getFluidStack()
+    {
         return fluidStack;
     }
 
@@ -72,11 +72,22 @@ public class CoolingBasinContainer extends BlockEntityContainer<CoolingBasinBloc
         {
             final ItemStack stack = slot.getItem(); // The item in the current slot
             final ItemStack original = stack.copy(); // The original amount in the slot
-            if (moveStack(stack, index)) {return ItemStack.EMPTY;}
-            if (stack.getCount() == original.getCount()) {return ItemStack.EMPTY;}
+            if (moveStack(stack, index))
+            {
+                return ItemStack.EMPTY;
+            }
+            if (stack.getCount() == original.getCount())
+            {
+                return ItemStack.EMPTY;
+            }
             // Handle updates
-            if (stack.isEmpty()) {slot.set(ItemStack.EMPTY);}
-            else {slot.setChanged();}
+            if (stack.isEmpty())
+            {
+                slot.set(ItemStack.EMPTY);
+            } else
+            {
+                slot.setChanged();
+            }
             slot.onTake(player, stack);
             return original;
         }
@@ -84,7 +95,8 @@ public class CoolingBasinContainer extends BlockEntityContainer<CoolingBasinBloc
     }
 
     @Override
-    public boolean stillValid(Player pPlayer) {
+    public boolean stillValid(Player pPlayer)
+    {
         return true;
     }
 }

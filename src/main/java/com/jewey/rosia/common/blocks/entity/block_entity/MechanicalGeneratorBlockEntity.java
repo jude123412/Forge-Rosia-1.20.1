@@ -1,5 +1,7 @@
 package com.jewey.rosia.common.blocks.entity.block_entity;
 
+import static com.jewey.rosia.Rosia.MOD_ID;
+
 import com.jewey.rosia.common.blocks.block.mechanical_generator;
 import com.jewey.rosia.common.blocks.entity.ModBlockEntities;
 import com.jewey.rosia.common.blocks.entity.WrappedHandlerEnergy;
@@ -7,6 +9,7 @@ import com.jewey.rosia.common.container.MechanicalGeneratorContainer;
 import com.jewey.rosia.networking.ModMessages;
 import com.jewey.rosia.networking.packet.EnergySyncS2CPacket;
 import com.jewey.rosia.util.ModEnergyStorage;
+import java.util.Map;
 import net.dries007.tfc.common.blockentities.TickableInventoryBlockEntity;
 import net.dries007.tfc.common.blockentities.rotation.RotationSinkBlockEntity;
 import net.dries007.tfc.util.IntArrayBuilder;
@@ -34,62 +37,69 @@ import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Map;
+public class MechanicalGeneratorBlockEntity extends TickableInventoryBlockEntity<ItemStackHandler> implements RotationSinkBlockEntity
+{
 
-import static com.jewey.rosia.Rosia.MOD_ID;
-
-public class MechanicalGeneratorBlockEntity extends TickableInventoryBlockEntity<ItemStackHandler> implements RotationSinkBlockEntity {
-
-    public @NotNull Component getDisplayName() {
+    public @NotNull Component getDisplayName()
+    {
         return NAME;
     }
     private static final Component NAME = Component.translatable(MOD_ID + ".block_entity.mechanical_generator");
 
-    public static void serverTick(Level level, BlockPos pos, BlockState state, MechanicalGeneratorBlockEntity generator) {
+    public static void serverTick(Level level, BlockPos pos, BlockState state, MechanicalGeneratorBlockEntity generator)
+    {
         // Max windmill = 0.79 rad/s = 0.03926991
         // Max waterwheel = 1.45 rad/s = 0.07256133
         int maxCap = generator.ENERGY_STORAGE.getMaxEnergyStored();
-        if(generator.isConnectedToNetwork() && generator.node.rotation() != null
-                && generator.ENERGY_STORAGE.getEnergyStored() < generator.ENERGY_STORAGE.getMaxEnergyStored()) {
+        if (generator.isConnectedToNetwork() && generator.node.rotation() != null
+                && generator.ENERGY_STORAGE.getEnergyStored() < generator.ENERGY_STORAGE.getMaxEnergyStored())
+        {
             // 1 FE/tick at max speed of waterwheel
             // 1 FE/4 ticks ~~
             // 0.25 FE/tick at max speed of windmill
-            if(generator.tick <= 0) {
+            if (generator.tick <= 0)
+            {
                 generator.tickRate = (int) (((generator.getRotationSpeed() / 0.07256133) - 1) * (-10));
                 generator.tick += generator.tickRate;
                 generator.setEnergyLevel(Math.min(generator.ENERGY_STORAGE.getEnergyStored() + 1, maxCap));
             }
-            if (generator.tick > 0) {
+            if (generator.tick > 0)
+            {
                 generator.tick -= 1;
             }
-        }
-        else {
+        } else
+        {
             generator.tickRate = 0;
             generator.tick = 0;
         }
 
-        //output energy on block sides
+        // output energy on block sides
         generator.outputEnergy();
         generator.setChanged();
     }
 
-    public int getTickRate() {
+    public int getTickRate()
+    {
         return tickRate;
     }
-    private final ItemStackHandler itemHandler = new ItemStackHandler(0) {};
+    private final ItemStackHandler itemHandler = new ItemStackHandler(0)
+    {
+    };
     private final IntArrayBuilder syncableData;
     private final SinkNode node;
     private int tick;
     public int tickRate;
 
-    public MechanicalGeneratorBlockEntity(BlockPos pPos, BlockState pBlockState) {
+    public MechanicalGeneratorBlockEntity(BlockPos pPos, BlockState pBlockState)
+    {
         super(ModBlockEntities.MECHANICAL_GENERATOR_BLOCK_ENTITY.get(), pPos, pBlockState, defaultInventory(0), NAME);
 
         syncableData = new IntArrayBuilder();
         tick = 0;
         tickRate = 0;
 
-        this.node = new SinkNode(pPos, pBlockState.getValue(mechanical_generator.FACING)) {
+        this.node = new SinkNode(pPos, pBlockState.getValue(mechanical_generator.FACING))
+        {
             @Override
             public String toString()
             {
@@ -98,7 +108,8 @@ public class MechanicalGeneratorBlockEntity extends TickableInventoryBlockEntity
         };
     }
 
-    public ContainerData getSyncableData() {
+    public ContainerData getSyncableData()
+    {
         return syncableData;
     }
 
@@ -114,19 +125,24 @@ public class MechanicalGeneratorBlockEntity extends TickableInventoryBlockEntity
     @Override
     public <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @javax.annotation.Nullable Direction side)
     {
-        if(cap == ForgeCapabilities.ENERGY) {
-            if(side == null) {
+        if (cap == ForgeCapabilities.ENERGY)
+        {
+            if (side == null)
+            {
                 return lazyEnergyHandler.cast();
             }
 
-            if(directionWrappedHandlerMap.containsKey(side)) {
+            if (directionWrappedHandlerMap.containsKey(side))
+            {
                 Direction localDir = this.getBlockState().getValue(mechanical_generator.FACING);
 
-                if(side == Direction.UP || side == Direction.DOWN) {
+                if (side == Direction.UP || side == Direction.DOWN)
+                {
                     return directionWrappedHandlerMap.get(side).cast();
                 }
 
-                return switch (localDir) {
+                return switch (localDir)
+                {
                     default -> directionWrappedHandlerMap.get(side.getOpposite()).cast();
                     case EAST -> directionWrappedHandlerMap.get(side.getClockWise()).cast();
                     case SOUTH -> directionWrappedHandlerMap.get(side).cast();
@@ -139,55 +155,67 @@ public class MechanicalGeneratorBlockEntity extends TickableInventoryBlockEntity
 
     // ENERGY STUFF
 
-    private final ModEnergyStorage ENERGY_STORAGE = new ModEnergyStorage(400, maxTransfer) {
+    private final ModEnergyStorage ENERGY_STORAGE = new ModEnergyStorage(400, maxTransfer)
+    {
         @Override
-        public void onEnergyChanged() {
+        public void onEnergyChanged()
+        {
             setChanged();
             ModMessages.sendToClients(new EnergySyncS2CPacket(this.energy, getBlockPos()));
         }
         @Override
-        public boolean canReceive() {
+        public boolean canReceive()
+        {
             return false;
         }
     };
 
     private final Map<Direction, LazyOptional<WrappedHandlerEnergy>> directionWrappedHandlerMap =
-            //Handler for sided energy: extract, receive, canExtract, canReceive (seems redundant, but it breaks otherwise because why not)
-            //Determines what sides can perform actions
-            //Mechanical Generator NORTH(opposite->south)->Extract Else->N/A
-            Map.of(Direction.DOWN, LazyOptional.of(() -> new WrappedHandlerEnergy(ENERGY_STORAGE, (i) -> false, (i) -> false, false, false)),
-                    Direction.UP, LazyOptional.of(() -> new WrappedHandlerEnergy(ENERGY_STORAGE,(i) -> false, (i) -> false, false, false)),
-                    Direction.NORTH, LazyOptional.of(() -> new WrappedHandlerEnergy(ENERGY_STORAGE, (i) -> true, (i) -> false, true, false)),
-                    Direction.SOUTH, LazyOptional.of(() -> new WrappedHandlerEnergy(ENERGY_STORAGE, (i) -> false, (i) -> false, false, false)),
-                    Direction.EAST, LazyOptional.of(() -> new WrappedHandlerEnergy(ENERGY_STORAGE, (i) -> false, (i) -> false, false, false)),
-                    Direction.WEST, LazyOptional.of(() -> new WrappedHandlerEnergy(ENERGY_STORAGE, (i) -> false, (i) -> false, false, false)));
+            // Handler for sided energy: extract, receive, canExtract, canReceive (seems
+            // redundant, but it breaks otherwise because why not)
+            // Determines what sides can perform actions
+            // Mechanical Generator NORTH(opposite->south)->Extract Else->N/A
+            Map.of(Direction.DOWN, LazyOptional.of(() -> new WrappedHandlerEnergy(ENERGY_STORAGE, (i) -> false, (i) -> false, false, false)), Direction.UP,
+                    LazyOptional.of(() -> new WrappedHandlerEnergy(ENERGY_STORAGE, (i) -> false, (i) -> false, false, false)), Direction.NORTH,
+                    LazyOptional.of(() -> new WrappedHandlerEnergy(ENERGY_STORAGE, (i) -> true, (i) -> false, true, false)), Direction.SOUTH,
+                    LazyOptional.of(() -> new WrappedHandlerEnergy(ENERGY_STORAGE, (i) -> false, (i) -> false, false, false)), Direction.EAST,
+                    LazyOptional.of(() -> new WrappedHandlerEnergy(ENERGY_STORAGE, (i) -> false, (i) -> false, false, false)), Direction.WEST,
+                    LazyOptional.of(() -> new WrappedHandlerEnergy(ENERGY_STORAGE, (i) -> false, (i) -> false, false, false)));
 
     private static final int maxTransfer = 5;
 
     private LazyOptional<IEnergyStorage> lazyEnergyHandler = LazyOptional.empty();
 
-    public IEnergyStorage getEnergyStorage() {
+    public IEnergyStorage getEnergyStorage()
+    {
         return ENERGY_STORAGE;
     }
 
-    public void setEnergyLevel(int energy) {
+    public void setEnergyLevel(int energy)
+    {
         this.ENERGY_STORAGE.setEnergy(energy);
     }
 
-    public void outputEnergy() {
-        if (this.ENERGY_STORAGE.getEnergyStored() > 0 && this.ENERGY_STORAGE.canExtract() && toggle) {
-            for (final var direction : Direction.values()) {
+    public void outputEnergy()
+    {
+        if (this.ENERGY_STORAGE.getEnergyStored() > 0 && this.ENERGY_STORAGE.canExtract() && toggle)
+        {
+            for (final var direction : Direction.values())
+            {
                 final BlockEntity neighbor = this.level.getBlockEntity(this.worldPosition.relative(direction));
-                if (neighbor == null) {
+                if (neighbor == null)
+                {
                     continue;
                 }
                 neighbor.getCapability(ForgeCapabilities.ENERGY, direction.getOpposite()).ifPresent(storage -> {
-                    if (neighbor != this && storage.canReceive() && storage.getEnergyStored() < storage.getMaxEnergyStored()) {
+                    if (neighbor != this && storage.canReceive() && storage.getEnergyStored() < storage.getMaxEnergyStored())
+                    {
                         final int canReceive = Math.min(storage.getMaxEnergyStored() - storage.getEnergyStored(), maxTransfer);
-                        final int toSend = MechanicalGeneratorBlockEntity.this.ENERGY_STORAGE.extractEnergy(canReceive,false);
+                        final int toSend = MechanicalGeneratorBlockEntity.this.ENERGY_STORAGE.extractEnergy(canReceive, false);
                         final int received = storage.receiveEnergy(toSend, false);
 
-                        MechanicalGeneratorBlockEntity.this.ENERGY_STORAGE.setEnergy(MechanicalGeneratorBlockEntity.this.ENERGY_STORAGE.getEnergyStored() + toSend - received);
+                        MechanicalGeneratorBlockEntity.this.ENERGY_STORAGE
+                                .setEnergy(MechanicalGeneratorBlockEntity.this.ENERGY_STORAGE.getEnergyStored() + toSend - received);
                     }
                 });
             }
@@ -196,10 +224,13 @@ public class MechanicalGeneratorBlockEntity extends TickableInventoryBlockEntity
 
     private boolean toggle = false;
 
-    public InteractionResult togglePush(){
-        if(!toggle) {
+    public InteractionResult togglePush()
+    {
+        if (!toggle)
+        {
             toggle = true;
-        } else {
+        } else
+        {
             toggle = false;
         }
         return InteractionResult.PASS;
@@ -230,7 +261,8 @@ public class MechanicalGeneratorBlockEntity extends TickableInventoryBlockEntity
     }
 
     @Override
-    public void onLoadAdditional() {
+    public void onLoadAdditional()
+    {
         super.onLoadAdditional();
         lazyEnergyHandler = LazyOptional.of(() -> ENERGY_STORAGE);
         performNetworkAction(NetworkAction.ADD);
@@ -243,13 +275,15 @@ public class MechanicalGeneratorBlockEntity extends TickableInventoryBlockEntity
     }
 
     @Override
-    public void invalidateCaps()  {
+    public void invalidateCaps()
+    {
         super.invalidateCaps();
         lazyEnergyHandler.invalidate();
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt) {
+    public void loadAdditional(CompoundTag nbt)
+    {
         ENERGY_STORAGE.setEnergy(nbt.getInt("energy"));
         toggle = nbt.getBoolean("toggle");
         tickRate = nbt.getInt("tickRate");
@@ -257,7 +291,8 @@ public class MechanicalGeneratorBlockEntity extends TickableInventoryBlockEntity
     }
 
     @Override
-    public void saveAdditional(@NotNull CompoundTag tag) {
+    public void saveAdditional(@NotNull CompoundTag tag)
+    {
         tag.putInt("energy", ENERGY_STORAGE.getEnergyStored());
         tag.putBoolean("toggle", toggle);
         tag.putInt("tickRate", tickRate);
@@ -265,7 +300,8 @@ public class MechanicalGeneratorBlockEntity extends TickableInventoryBlockEntity
     }
 
     @Override
-    public void clearContent() {
+    public void clearContent()
+    {
 
     }
 }

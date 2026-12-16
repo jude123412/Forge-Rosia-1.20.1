@@ -1,8 +1,11 @@
 package com.jewey.rosia.integration.jei;
 
+import static net.dries007.tfc.compat.jei.category.BaseRecipeCategory.collapse;
+
 import com.jewey.rosia.Rosia;
 import com.jewey.rosia.common.blocks.ModBlocks;
 import com.jewey.rosia.recipe.BoilingCauldronRecipe;
+import javax.annotation.Nonnull;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
@@ -23,18 +26,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 
-import javax.annotation.Nonnull;
-
-import static net.dries007.tfc.compat.jei.category.BaseRecipeCategory.collapse;
-
-public class BoilingCauldronRecipeCategory implements IRecipeCategory<BoilingCauldronRecipe> {
+public class BoilingCauldronRecipeCategory implements IRecipeCategory<BoilingCauldronRecipe>
+{
 
     public final static ResourceLocation UID = new ResourceLocation(Rosia.MOD_ID, "boiling_cauldron");
-    public final static ResourceLocation TEXTURE =
-            new ResourceLocation(Rosia.MOD_ID, "textures/gui/boiling_cauldron_one_output_jei.png");
+    public final static ResourceLocation TEXTURE = new ResourceLocation(Rosia.MOD_ID, "textures/gui/boiling_cauldron_one_output_jei.png");
 
-    public static final RecipeType<BoilingCauldronRecipe> BOILING_CAULDRON_TYPE =
-            new RecipeType<>(UID, BoilingCauldronRecipe.class);
+    public static final RecipeType<BoilingCauldronRecipe> BOILING_CAULDRON_TYPE = new RecipeType<>(UID, BoilingCauldronRecipe.class);
 
     private final IDrawable background;
     private final IDrawable icon;
@@ -42,7 +40,8 @@ public class BoilingCauldronRecipeCategory implements IRecipeCategory<BoilingCau
     protected final IDrawableStatic fire;
     protected final IDrawableAnimated fireAnimated;
 
-    public BoilingCauldronRecipeCategory(IGuiHelper helper) {
+    public BoilingCauldronRecipeCategory(IGuiHelper helper)
+    {
         this.background = helper.createDrawable(TEXTURE, 0, 0, 97, 45);
         this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(ModBlocks.BOILING_CAULDRON.get()));
 
@@ -53,39 +52,45 @@ public class BoilingCauldronRecipeCategory implements IRecipeCategory<BoilingCau
     }
 
     @Override
-    public void draw(BoilingCauldronRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics stack, double mouseX, double mouseY) {
+    public void draw(BoilingCauldronRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics stack, double mouseX, double mouseY)
+    {
         fire.draw(stack, 41, 16);
         fireAnimated.draw(stack, 41, 16);
     }
 
     @Override
-    public RecipeType<BoilingCauldronRecipe> getRecipeType() {
+    public RecipeType<BoilingCauldronRecipe> getRecipeType()
+    {
         return BOILING_CAULDRON_TYPE;
     }
 
     @Override
-    public Component getTitle() {
+    public Component getTitle()
+    {
         return Component.translatable("block.rosia.boiling_cauldron");
     }
 
     @SuppressWarnings("removal")
     @Override
-    public IDrawable getBackground() {
+    public IDrawable getBackground()
+    {
         return this.background;
     }
 
-
     @Override
-    public IDrawable getIcon() {
+    public IDrawable getIcon()
+    {
         return this.icon;
     }
 
     @Override
-    public void setRecipe(@Nonnull IRecipeLayoutBuilder builder, @Nonnull BoilingCauldronRecipe recipe, @Nonnull IFocusGroup focusGroup) {
-        //Item input
-        builder.addSlot(RecipeIngredientRole.INPUT, 5, 5).addItemStacks(collapse(new ItemStackIngredient(recipe.getIngredients().get(0), recipe.getInputCount())));
+    public void setRecipe(@Nonnull IRecipeLayoutBuilder builder, @Nonnull BoilingCauldronRecipe recipe, @Nonnull IFocusGroup focusGroup)
+    {
+        // Item input
+        builder.addSlot(RecipeIngredientRole.INPUT, 5, 5)
+                .addItemStacks(collapse(new ItemStackIngredient(recipe.getIngredients().get(0), recipe.getInputCount())));
 
-        //Fluid input
+        // Fluid input
         final FluidStack inputFluid = recipe.getFluidStackInput();
         if (!inputFluid.isEmpty())
         {
@@ -95,7 +100,7 @@ public class BoilingCauldronRecipeCategory implements IRecipeCategory<BoilingCau
             fluidOutput.setBackground(slot, -1, -1);
         }
 
-        //Fluid output
+        // Fluid output
         final FluidStack outputFluid = recipe.getFluidStackOutput();
         if (!outputFluid.isEmpty())
         {
@@ -105,7 +110,7 @@ public class BoilingCauldronRecipeCategory implements IRecipeCategory<BoilingCau
             fluidOutput.setBackground(slot, -1, -1);
         }
 
-        //Item output
+        // Item output
         if (recipe.getResultItem(null).getCount() != 0)
         {
             builder.addSlot(RecipeIngredientRole.OUTPUT, 77, 15).addItemStack(recipe.getResultItem(null));

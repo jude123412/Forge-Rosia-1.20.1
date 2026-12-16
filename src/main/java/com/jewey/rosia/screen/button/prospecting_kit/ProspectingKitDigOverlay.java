@@ -11,7 +11,8 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.network.PacketDistributor;
 
-public class ProspectingKitDigOverlay extends Button {
+public class ProspectingKitDigOverlay extends Button
+{
     public int step;
     public ProspectingKitDigOverlay(int step, int guiLeft, int guiTop)
     {
@@ -28,22 +29,24 @@ public class ProspectingKitDigOverlay extends Button {
         RenderSystem.setShaderTexture(0, ProspectingKitScreen.TEXTURE);
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
 
-        //render overlay
+        // render overlay
         int stepY = 0;
         int stepX = 0;
         switch (step)
         {
             case 0, 1, 2 -> stepX = (step) * 83;
-            case 3, 4, 5 -> {
+            case 3, 4, 5 ->
+            {
                 stepY = 83;
                 stepX = (step - 3) * 83;
             }
-            case 6, 7, 8 -> {
+            case 6, 7, 8 ->
+            {
                 stepY = 166;
                 stepX = (step - 6) * 83;
             }
         }
-        if(step < 9)
+        if (step < 9)
         {
             pGuiGraphics.blit(ProspectingKitScreen.OVERLAY, getX(), getY(), stepX, stepY, 80, 80, 256, 256);
         }

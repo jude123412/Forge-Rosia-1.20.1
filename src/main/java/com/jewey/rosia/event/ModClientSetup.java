@@ -10,9 +10,11 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 @Mod.EventBusSubscriber(modid = Rosia.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
-public class ModClientSetup {
+public class ModClientSetup
+{
     @SubscribeEvent
-    public static void doSetup(FMLClientSetupEvent event) {
+    public static void doSetup(FMLClientSetupEvent event)
+    {
         EntityRenderers.register(ModEntities.BULLET.get(), BulletRenderer::new);
     }
 }

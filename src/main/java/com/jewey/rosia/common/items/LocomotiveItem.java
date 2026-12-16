@@ -1,6 +1,7 @@
 package com.jewey.rosia.common.items;
 
 import com.jewey.rosia.common.entities.LocomotiveEntity;
+import java.util.function.Supplier;
 import net.dries007.tfc.util.Helpers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
@@ -16,9 +17,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.level.gameevent.GameEvent;
 
-import java.util.function.Supplier;
-
-public class LocomotiveItem extends Item {
+public class LocomotiveItem extends Item
+{
     private final Supplier<? extends EntityType<?>> entityType;
     private final Supplier<? extends Item> containedItem;
 
@@ -41,13 +41,14 @@ public class LocomotiveItem extends Item {
         if (!Helpers.isBlock(state, BlockTags.RAILS))
         {
             return InteractionResult.FAIL;
-        }
-        else
+        } else
         {
             ItemStack held = context.getItemInHand();
             if (!level.isClientSide)
             {
-                RailShape railshape = state.getBlock() instanceof BaseRailBlock ? ((BaseRailBlock) state.getBlock()).getRailDirection(state, level, pos, null) : RailShape.NORTH_SOUTH;
+                RailShape railshape = state.getBlock() instanceof BaseRailBlock
+                        ? ((BaseRailBlock) state.getBlock()).getRailDirection(state, level, pos, null)
+                        : RailShape.NORTH_SOUTH;
                 double offset = 0.0D;
                 if (railshape.isAscending())
                 {
@@ -94,7 +95,8 @@ public class LocomotiveItem extends Item {
     }
 
     /**
-     * Provided for subclasses to manipulate the minecart before it is added to the world
+     * Provided for subclasses to manipulate the minecart before it is added to the
+     * world
      */
     public void beforeEntityAdded(Level level, ItemStack stack, Entity entity)
     {

@@ -2,6 +2,7 @@ package com.jewey.rosia.common.blocks.block;
 
 import com.jewey.rosia.common.blocks.entity.ModBlockEntities;
 import com.jewey.rosia.common.blocks.entity.block_entity.CharcoalKilnBlockEntity;
+import java.util.function.BiPredicate;
 import net.dries007.tfc.common.blocks.ExtendedProperties;
 import net.dries007.tfc.common.blocks.devices.DeviceBlock;
 import net.dries007.tfc.util.Helpers;
@@ -31,23 +32,25 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 
-import java.util.function.BiPredicate;
-
 public class charcoal_kiln extends DeviceBlock
 {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty LIT = BooleanProperty.create("lit");
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
+    public BlockState getStateForPlacement(BlockPlaceContext context)
+    {
         return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
     @Override
-    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
-        if (pState.getBlock() != pNewState.getBlock()) {
+    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving)
+    {
+        if (pState.getBlock() != pNewState.getBlock())
+        {
             BlockEntity blockEntity = pLevel.getBlockEntity(pPos);
-            if (blockEntity instanceof CharcoalKilnBlockEntity) {
+            if (blockEntity instanceof CharcoalKilnBlockEntity)
+            {
                 ((CharcoalKilnBlockEntity) blockEntity).drops();
             }
         }
@@ -63,7 +66,8 @@ public class charcoal_kiln extends DeviceBlock
     @Override
     public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource rand)
     {
-        if (!state.getValue(LIT)) return;
+        if (!state.getValue(LIT))
+            return;
         double x = pos.getX() + 0.5D;
         double y = pos.getY() + 0.875D;
         double z = pos.getZ() + 0.5D;
@@ -74,7 +78,8 @@ public class charcoal_kiln extends DeviceBlock
         }
         for (int i = 0; i < 1 + rand.nextInt(2); i++)
         {
-            world.addAlwaysVisibleParticle(ParticleTypes.LARGE_SMOKE, x + Helpers.triangle(rand), y + rand.nextDouble(), z + Helpers.triangle(rand), 0, 0.07D, 0);
+            world.addAlwaysVisibleParticle(ParticleTypes.LARGE_SMOKE, x + Helpers.triangle(rand), y + rand.nextDouble(), z + Helpers.triangle(rand), 0, 0.07D,
+                    0);
         }
         for (int i = 0; i < rand.nextInt(3); i++)
         {
@@ -96,8 +101,10 @@ public class charcoal_kiln extends DeviceBlock
         CharcoalKilnBlockEntity forge = level.getBlockEntity(pos, ModBlockEntities.CHARCOAL_KILN_BLOCK_ENTITY.get()).orElse(null);
         if (!state.getValue(LIT) && isValid(level, pos))
         {
-            if (forge != null) {
-                if (player instanceof ServerPlayer serverPlayer) {
+            if (forge != null)
+            {
+                if (player instanceof ServerPlayer serverPlayer)
+                {
                     Helpers.openScreen(serverPlayer, forge, pos);
                 }
                 return InteractionResult.SUCCESS;
@@ -106,7 +113,6 @@ public class charcoal_kiln extends DeviceBlock
         return InteractionResult.PASS;
     }
 
-
     @Override
     @SuppressWarnings("deprecation")
     public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type)
@@ -114,7 +120,7 @@ public class charcoal_kiln extends DeviceBlock
         return false;
     }
 
-    //MULTIBLOCK
+    // MULTIBLOCK
 
     private static final MultiBlock FORGE_MULTIBLOCK_NORTH; // One for each direction the kiln block is the front
     private static final MultiBlock FORGE_MULTIBLOCK_SOUTH;
@@ -129,43 +135,46 @@ public class charcoal_kiln extends DeviceBlock
                 // Center Air
                 .match(origin.relative(Direction.SOUTH), BlockStateBase::isAir)
                 // Around Center
-                .matchEachDirection(origin.relative(Direction.SOUTH, 1), isValidSide, new Direction[]
-                        {Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.DOWN, Direction.UP}, 1);
-        
+                .matchEachDirection(origin.relative(Direction.SOUTH, 1), isValidSide,
+                        new Direction[]{Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.DOWN, Direction.UP}, 1);
+
         FORGE_MULTIBLOCK_SOUTH = new MultiBlock()
                 // Center Air
                 .match(origin.relative(Direction.NORTH), BlockStateBase::isAir)
                 // Around Center
-                .matchEachDirection(origin.relative(Direction.NORTH, 1), isValidSide, new Direction[]
-                        {Direction.EAST, Direction.NORTH, Direction.WEST, Direction.DOWN, Direction.UP}, 1);
+                .matchEachDirection(origin.relative(Direction.NORTH, 1), isValidSide,
+                        new Direction[]{Direction.EAST, Direction.NORTH, Direction.WEST, Direction.DOWN, Direction.UP}, 1);
 
         FORGE_MULTIBLOCK_EAST = new MultiBlock()
                 // Center Air
                 .match(origin.relative(Direction.WEST), BlockStateBase::isAir)
                 // Around Center
-                .matchEachDirection(origin.relative(Direction.WEST, 1), isValidSide, new Direction[]
-                        {Direction.SOUTH, Direction.NORTH, Direction.WEST, Direction.DOWN, Direction.UP}, 1);
+                .matchEachDirection(origin.relative(Direction.WEST, 1), isValidSide,
+                        new Direction[]{Direction.SOUTH, Direction.NORTH, Direction.WEST, Direction.DOWN, Direction.UP}, 1);
 
         FORGE_MULTIBLOCK_WEST = new MultiBlock()
                 // Center Air
                 .match(origin.relative(Direction.EAST), BlockStateBase::isAir)
                 // Around Center
-                .matchEachDirection(origin.relative(Direction.EAST, 1), isValidSide, new Direction[]
-                        {Direction.SOUTH, Direction.NORTH, Direction.EAST, Direction.DOWN, Direction.UP}, 1);
+                .matchEachDirection(origin.relative(Direction.EAST, 1), isValidSide,
+                        new Direction[]{Direction.SOUTH, Direction.NORTH, Direction.EAST, Direction.DOWN, Direction.UP}, 1);
     }
-    
+
     public static boolean isKilnInsulationBLock(BlockState state)
     {
         return Helpers.isBlock(state, Block.byItem(Items.BRICKS));
     }
-    
+
     public static boolean isValid(LevelAccessor world, BlockPos pos)
     {
         MultiBlock[] multiBlocks = {FORGE_MULTIBLOCK_NORTH, FORGE_MULTIBLOCK_SOUTH, FORGE_MULTIBLOCK_EAST, FORGE_MULTIBLOCK_WEST};
         boolean valid;
-        for (MultiBlock multiBlock: multiBlocks) {
+        for (MultiBlock multiBlock : multiBlocks)
+        {
             valid = multiBlock.test(world, pos);
-            if (valid) {    // Pull this little maneuver to get around it returning false if previous variables are invalid
+            if (valid)
+            { // Pull this little maneuver to get around it returning false if previous
+              // variables are invalid
                 return true;
             }
         }

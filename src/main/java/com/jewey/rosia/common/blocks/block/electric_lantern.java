@@ -20,7 +20,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-
 public class electric_lantern extends DeviceBlock
 {
     public static final BooleanProperty ON = BooleanProperty.create("on");
@@ -43,8 +42,9 @@ public class electric_lantern extends DeviceBlock
     @Override
     public InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit)
     {
-        if(!pLevel.isClientSide() && pHand == InteractionHand.MAIN_HAND &&
-                pLevel.getBlockEntity(pPos, ModBlockEntities.ELECTRIC_LANTERN_BLOCK_ENTITY.get()).orElseThrow().getEnergyStorage().getEnergyStored() > 0) {
+        if (!pLevel.isClientSide() && pHand == InteractionHand.MAIN_HAND
+                && pLevel.getBlockEntity(pPos, ModBlockEntities.ELECTRIC_LANTERN_BLOCK_ENTITY.get()).orElseThrow().getEnergyStorage().getEnergyStored() > 0)
+        {
             boolean currentState = pState.getValue(ON);
             pLevel.setBlock(pPos, pState.setValue(ON, !currentState), 3);
         }
@@ -53,7 +53,7 @@ public class electric_lantern extends DeviceBlock
     }
 
     // Voxel Shape
-    private static final VoxelShape SHAPE = Block.box(4,0,4,12,16,12);
+    private static final VoxelShape SHAPE = Block.box(4, 0, 4, 12, 16, 12);
 
     @Override
     public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext)

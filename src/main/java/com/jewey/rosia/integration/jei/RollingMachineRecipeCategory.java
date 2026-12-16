@@ -4,6 +4,7 @@ import com.jewey.rosia.Rosia;
 import com.jewey.rosia.common.blocks.ModBlocks;
 import com.jewey.rosia.common.items.ModItems;
 import com.jewey.rosia.recipe.RollingMachineRecipe;
+import javax.annotation.Nonnull;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -21,23 +22,21 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 
-import javax.annotation.Nonnull;
-
-public class RollingMachineRecipeCategory implements IRecipeCategory<RollingMachineRecipe> {
+public class RollingMachineRecipeCategory implements IRecipeCategory<RollingMachineRecipe>
+{
 
     public final static ResourceLocation UID = new ResourceLocation(Rosia.MOD_ID, "rolling_machine");
-    public final static ResourceLocation TEXTURE =
-            new ResourceLocation(Rosia.MOD_ID, "textures/gui/auto_quern_jei_2.png");
+    public final static ResourceLocation TEXTURE = new ResourceLocation(Rosia.MOD_ID, "textures/gui/auto_quern_jei_2.png");
 
-    public static final RecipeType<RollingMachineRecipe> ROLLING_MACHINE_TYPE =
-            new RecipeType<>(UID, RollingMachineRecipe.class);
+    public static final RecipeType<RollingMachineRecipe> ROLLING_MACHINE_TYPE = new RecipeType<>(UID, RollingMachineRecipe.class);
 
     private final IDrawable background;
     private final IDrawable icon;
     protected final IDrawableStatic arrow;
     protected final IDrawableAnimated arrowAnimated;
 
-    public RollingMachineRecipeCategory(IGuiHelper helper) {
+    public RollingMachineRecipeCategory(IGuiHelper helper)
+    {
         this.background = helper.createDrawable(TEXTURE, 0, 0, 97, 26);
         this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, new ItemStack(ModBlocks.ROLLING_MACHINE.get()));
 
@@ -47,34 +46,40 @@ public class RollingMachineRecipeCategory implements IRecipeCategory<RollingMach
     }
 
     @Override
-    public void draw(RollingMachineRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics stack, double mouseX, double mouseY) {
+    public void draw(RollingMachineRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics stack, double mouseX, double mouseY)
+    {
         arrow.draw(stack, 48, 6);
         arrowAnimated.draw(stack, 48, 6);
     }
 
     @Override
-    public RecipeType<RollingMachineRecipe> getRecipeType() {
+    public RecipeType<RollingMachineRecipe> getRecipeType()
+    {
         return ROLLING_MACHINE_TYPE;
     }
 
     @Override
-    public Component getTitle() {
+    public Component getTitle()
+    {
         return Component.translatable("block.rosia.rolling_machine");
     }
 
     @SuppressWarnings("removal")
     @Override
-    public IDrawable getBackground() {
+    public IDrawable getBackground()
+    {
         return this.background;
     }
 
     @Override
-    public IDrawable getIcon() {
+    public IDrawable getIcon()
+    {
         return this.icon;
     }
 
     @Override
-    public void setRecipe(@Nonnull IRecipeLayoutBuilder builder, @Nonnull RollingMachineRecipe recipe, @Nonnull IFocusGroup focusGroup) {
+    public void setRecipe(@Nonnull IRecipeLayoutBuilder builder, @Nonnull RollingMachineRecipe recipe, @Nonnull IFocusGroup focusGroup)
+    {
         builder.addSlot(RecipeIngredientRole.INPUT, 25, 5).addIngredients(recipe.getIngredients().get(0));
         builder.addSlot(RecipeIngredientRole.INPUT, 5, 5).addIngredients(Ingredient.of(ModItems.STEEL_ROLLERS.get()));
 

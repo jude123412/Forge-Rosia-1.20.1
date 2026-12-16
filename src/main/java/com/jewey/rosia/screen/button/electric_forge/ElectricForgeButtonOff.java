@@ -12,8 +12,8 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.network.PacketDistributor;
 
-
-public class ElectricForgeButtonOff extends Button {
+public class ElectricForgeButtonOff extends Button
+{
     private final ElectricForgeBlockEntity forge;
 
     public ElectricForgeButtonOff(ElectricForgeBlockEntity forge, int guiLeft, int guiTop)

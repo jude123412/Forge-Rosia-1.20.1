@@ -11,7 +11,8 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
-public class MechanicalGeneratorContainer extends BlockEntityContainer<MechanicalGeneratorBlockEntity> implements ButtonHandlerContainer {
+public class MechanicalGeneratorContainer extends BlockEntityContainer<MechanicalGeneratorBlockEntity> implements ButtonHandlerContainer
+{
 
     public static MechanicalGeneratorContainer create(MechanicalGeneratorBlockEntity generator, Inventory playerInventory, int windowId)
     {
@@ -26,9 +27,14 @@ public class MechanicalGeneratorContainer extends BlockEntityContainer<Mechanica
     }
 
     @Override
-    public void onButtonPress(int buttonID, @Nullable CompoundTag compoundTag) {
-        if (player instanceof ServerPlayer serverPlayer) {
-            if (buttonID == 0) { blockEntity.togglePush(); }
+    public void onButtonPress(int buttonID, @Nullable CompoundTag compoundTag)
+    {
+        if (player instanceof ServerPlayer serverPlayer)
+        {
+            if (buttonID == 0)
+            {
+                blockEntity.togglePush();
+            }
         }
     }
 
@@ -40,11 +46,22 @@ public class MechanicalGeneratorContainer extends BlockEntityContainer<Mechanica
         {
             final ItemStack stack = slot.getItem(); // The item in the current slot
             final ItemStack original = stack.copy(); // The original amount in the slot
-            if (moveStack(stack, index)) {return ItemStack.EMPTY;}
-            if (stack.getCount() == original.getCount()) {return ItemStack.EMPTY;}
+            if (moveStack(stack, index))
+            {
+                return ItemStack.EMPTY;
+            }
+            if (stack.getCount() == original.getCount())
+            {
+                return ItemStack.EMPTY;
+            }
             // Handle updates
-            if (stack.isEmpty()) {slot.set(ItemStack.EMPTY);}
-            else {slot.setChanged();}
+            if (stack.isEmpty())
+            {
+                slot.set(ItemStack.EMPTY);
+            } else
+            {
+                slot.setChanged();
+            }
             slot.onTake(player, stack);
             return original;
         }
@@ -52,7 +69,8 @@ public class MechanicalGeneratorContainer extends BlockEntityContainer<Mechanica
     }
 
     @Override
-    public boolean stillValid(Player pPlayer) {
+    public boolean stillValid(Player pPlayer)
+    {
         return true;
     }
 }

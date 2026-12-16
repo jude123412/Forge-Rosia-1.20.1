@@ -14,7 +14,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -33,23 +32,25 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Random;
-
 public class fire_box extends DeviceBlock implements IBellowsConsumer
 {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final IntegerProperty HEAT = IntegerProperty.create("heat_level", 0, 7);
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
+    public BlockState getStateForPlacement(BlockPlaceContext context)
+    {
         return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
     @Override
-    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
-        if (pState.getBlock() != pNewState.getBlock()) {
+    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving)
+    {
+        if (pState.getBlock() != pNewState.getBlock())
+        {
             BlockEntity blockEntity = pLevel.getBlockEntity(pPos);
-            if (blockEntity instanceof FireBoxBlockEntity) {
+            if (blockEntity instanceof FireBoxBlockEntity)
+            {
                 ((FireBoxBlockEntity) blockEntity).drops();
             }
         }
@@ -65,7 +66,8 @@ public class fire_box extends DeviceBlock implements IBellowsConsumer
     @Override
     public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource rand)
     {
-        if (state.getValue(HEAT) == 0) return;
+        if (state.getValue(HEAT) == 0)
+            return;
         double x = pos.getX() + 0.5D;
         double y = pos.getY() + 0.875D;
         double z = pos.getZ() + 0.5D;
@@ -76,7 +78,8 @@ public class fire_box extends DeviceBlock implements IBellowsConsumer
         }
         for (int i = 0; i < 1 + rand.nextInt(2); i++)
         {
-            world.addAlwaysVisibleParticle(ParticleTypes.LARGE_SMOKE, x + Helpers.triangle(rand), y + rand.nextDouble(), z + Helpers.triangle(rand), 0, 0.07D, 0);
+            world.addAlwaysVisibleParticle(ParticleTypes.LARGE_SMOKE, x + Helpers.triangle(rand), y + rand.nextDouble(), z + Helpers.triangle(rand), 0, 0.07D,
+                    0);
         }
         for (int i = 0; i < rand.nextInt(3); i++)
         {
@@ -91,7 +94,8 @@ public class fire_box extends DeviceBlock implements IBellowsConsumer
     @Override
     public void stepOn(Level world, BlockPos pos, BlockState state, Entity entity)
     {
-        if (!entity.fireImmune() && entity instanceof LivingEntity && !EnchantmentHelper.hasFrostWalker((LivingEntity) entity) && world.getBlockState(pos).getValue(HEAT) > 0)
+        if (!entity.fireImmune() && entity instanceof LivingEntity && !EnchantmentHelper.hasFrostWalker((LivingEntity) entity)
+                && world.getBlockState(pos).getValue(HEAT) > 0)
         {
             entity.hurt(entity.damageSources().hotFloor(), 1.0F);
         }
@@ -127,7 +131,6 @@ public class fire_box extends DeviceBlock implements IBellowsConsumer
         return InteractionResult.PASS;
     }
 
-
     @Override
     @SuppressWarnings("deprecation")
     public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type)
@@ -137,7 +140,8 @@ public class fire_box extends DeviceBlock implements IBellowsConsumer
 
     @Nullable
     @Override
-    public BlockEntity newBlockEntity(BlockPos pPos, BlockState pState) {
+    public BlockEntity newBlockEntity(BlockPos pPos, BlockState pState)
+    {
         return new FireBoxBlockEntity(pPos, pState);
     }
 }

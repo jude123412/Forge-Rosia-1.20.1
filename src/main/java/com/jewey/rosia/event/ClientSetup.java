@@ -7,11 +7,13 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
-public class ClientSetup {
-    public static void register() {
+public class ClientSetup
+{
+    public static void register()
+    {
         IEventBus eventBus = FMLJavaModLoadingContext.get().getModEventBus();
-        //SCREEN REGISTER
-            //BLOCK INVENTORY
+        // SCREEN REGISTER
+        // BLOCK INVENTORY
         MenuScreens.register(ModContainerTypes.MAGNETIZER.get(), MagnetizerScreen::new);
         MenuScreens.register(ModContainerTypes.AUTO_QUERN.get(), AutoQuernScreen::new);
         MenuScreens.register(ModContainerTypes.FIRE_BOX.get(), FireBoxScreen::new);
@@ -23,6 +25,7 @@ public class ClientSetup {
         MenuScreens.register(ModContainerTypes.EXTRUDING_MACHINE.get(), ExtrudingMachineScreen::new);
         MenuScreens.register(ModContainerTypes.ROLLING_MACHINE.get(), RollingMachineScreen::new);
         MenuScreens.register(ModContainerTypes.ELECTRIC_FORGE.get(), ElectricForgeScreen::new);
+        MenuScreens.register(ModContainerTypes.MANA_FORGE.get(), ManaForgeScreen::new);
         MenuScreens.register(ModContainerTypes.ELECTRIC_GRILL.get(), ElectricGrillScreen::new);
         MenuScreens.register(ModContainerTypes.FRIDGE.get(), FridgeScreen::new);
         MenuScreens.register(ModContainerTypes.CHARCOAL_KILN.get(), CharcoalKilnScreen::new);
@@ -32,14 +35,14 @@ public class ClientSetup {
         MenuScreens.register(ModContainerTypes.BOILING_CAULDRON.get(), BoilingCauldronScreen::new);
         MenuScreens.register(ModContainerTypes.LAVA_BASIN.get(), LavaBasinScreen::new);
         MenuScreens.register(ModContainerTypes.COOLING_BASIN.get(), CoolingBasinScreen::new);
-            //ITEM INVENTORY
+        // ITEM INVENTORY
         MenuScreens.register(ModContainerTypes.LEATHER_SATCHEL.get(), LeatherSatchelScreen::new);
         MenuScreens.register(ModContainerTypes.TOOL_BELT.get(), ToolBeltScreen::new);
         MenuScreens.register(ModContainerTypes.PROSPECTING_KIT.get(), ProspectingKitScreen::new);
-            //ENTITY INVENTORY
+        // ENTITY INVENTORY
         MenuScreens.register(ModContainerTypes.LOCOMOTIVE.get(), LocomotiveScreen::new);
 
-        //CUSTOM ITEM PROPERTIES
+        // CUSTOM ITEM PROPERTIES
         ModItemProperties.addCustomItemProperties();
     }
 }

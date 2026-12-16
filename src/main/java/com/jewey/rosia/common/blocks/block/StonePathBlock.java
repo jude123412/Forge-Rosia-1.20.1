@@ -12,21 +12,27 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class StonePathBlock extends Block {
+public class StonePathBlock extends Block
+{
     protected static final VoxelShape SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 15.0D, 16.0D);
-    public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
+    public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext)
+    {
         return SHAPE;
     }
-    public StonePathBlock(Properties pProperties) {
+    public StonePathBlock(Properties pProperties)
+    {
         super(pProperties);
     }
 
     @Override
-    public void stepOn(Level pLevel, BlockPos pPos, BlockState pState, Entity pEntity) {
-        if(!pLevel.isClientSide()){
-            if(pEntity instanceof LivingEntity livingEntity){
-                livingEntity.addEffect(new MobEffectInstance(ModEffects.PATH_SPEED.get(),
-                        10, 0, false, false, false)); // This makes the effect invisible and no particles
+    public void stepOn(Level pLevel, BlockPos pPos, BlockState pState, Entity pEntity)
+    {
+        if (!pLevel.isClientSide())
+        {
+            if (pEntity instanceof LivingEntity livingEntity)
+            {
+                livingEntity.addEffect(new MobEffectInstance(ModEffects.PATH_SPEED.get(), 10, 0, false, false, false)); // This makes the effect invisible and
+                                                                                                                        // no particles
             }
         }
 

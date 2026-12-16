@@ -6,7 +6,8 @@ import net.minecraft.world.entity.decoration.PaintingVariant;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 
-public class ModPaintings {
+public class ModPaintings
+{
     public static final DeferredRegister<PaintingVariant> PAINTING_TYPES = DeferredRegister.create(Registries.PAINTING_VARIANT, Rosia.MOD_ID);
     public static final RegistryObject<PaintingVariant> MONOLITH = register("monolith", 48, 48);
     public static final RegistryObject<PaintingVariant> CREATOR = register("creator", 16, 16);

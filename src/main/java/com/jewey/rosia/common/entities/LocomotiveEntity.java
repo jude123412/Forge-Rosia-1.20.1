@@ -32,12 +32,10 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 
-public class LocomotiveEntity extends MinecartChest implements HasCustomInventoryScreen {
-    public static final EntityDataAccessor<ItemStack> DATA_CART_ITEM =
-            SynchedEntityData.defineId(LocomotiveEntity.class, EntityDataSerializers.ITEM_STACK);
-    public static final EntityDataAccessor<ItemStack> DATA_ENGINE_ITEM =
-            SynchedEntityData.defineId(LocomotiveEntity.class, EntityDataSerializers.ITEM_STACK);
-
+public class LocomotiveEntity extends MinecartChest implements HasCustomInventoryScreen
+{
+    public static final EntityDataAccessor<ItemStack> DATA_CART_ITEM = SynchedEntityData.defineId(LocomotiveEntity.class, EntityDataSerializers.ITEM_STACK);
+    public static final EntityDataAccessor<ItemStack> DATA_ENGINE_ITEM = SynchedEntityData.defineId(LocomotiveEntity.class, EntityDataSerializers.ITEM_STACK);
 
     private int burnTicks = 0;
 
@@ -46,7 +44,8 @@ public class LocomotiveEntity extends MinecartChest implements HasCustomInventor
         super(entityType, level);
     }
 
-    public float getBurnTicks() {
+    public float getBurnTicks()
+    {
         return burnTicks;
     }
 
@@ -104,7 +103,6 @@ public class LocomotiveEntity extends MinecartChest implements HasCustomInventor
         return entityData.get(DATA_CART_ITEM).copy();
     }
 
-
     public AbstractContainerMenu createMenu(int windowId, Inventory inventory)
     {
         return LocomotiveContainer.createMenu(windowId, inventory, this);
@@ -117,12 +115,14 @@ public class LocomotiveEntity extends MinecartChest implements HasCustomInventor
     }
 
     @Override
-    public @NotNull BlockState getDefaultDisplayBlockState() {
+    public @NotNull BlockState getDefaultDisplayBlockState()
+    {
         return ModBlocks.STIRLING_ENGINE_SLAB.get().defaultBlockState();
     }
 
     @Override
-    public double getPassengersRidingOffset() {
+    public double getPassengersRidingOffset()
+    {
         return 0.3D;
     }
 
@@ -144,20 +144,26 @@ public class LocomotiveEntity extends MinecartChest implements HasCustomInventor
         return NetworkHooks.getEntitySpawningPacket(this);
     }
 
-
     @Override
-    public InteractionResult interact(Player pPlayer, InteractionHand pHand) {
-        if (this.canAddPassenger(pPlayer) && !pPlayer.isSecondaryUseActive()) {
-            if (pPlayer.isSecondaryUseActive()) {
+    public InteractionResult interact(Player pPlayer, InteractionHand pHand)
+    {
+        if (this.canAddPassenger(pPlayer) && !pPlayer.isSecondaryUseActive())
+        {
+            if (pPlayer.isSecondaryUseActive())
+            {
                 return InteractionResult.PASS;
-            } else if (!this.level().isClientSide) {
+            } else if (!this.level().isClientSide)
+            {
                 return pPlayer.startRiding(this) ? InteractionResult.CONSUME : InteractionResult.PASS;
-            } else {
+            } else
+            {
                 return InteractionResult.SUCCESS;
             }
-        } else {
+        } else
+        {
             InteractionResult interactionresult = this.interactWithContainerVehicle(pPlayer);
-            if (interactionresult.consumesAction()) {
+            if (interactionresult.consumesAction())
+            {
                 this.gameEvent(GameEvent.CONTAINER_OPEN, pPlayer);
                 PiglinAi.angerNearbyPiglins(pPlayer, true);
             }
@@ -167,42 +173,52 @@ public class LocomotiveEntity extends MinecartChest implements HasCustomInventor
     }
 
     @Override
-    protected boolean canAddPassenger(Entity pPassenger) {
+    protected boolean canAddPassenger(Entity pPassenger)
+    {
         return this.getPassengers().isEmpty();
     }
 
     @Override
-    protected boolean couldAcceptPassenger() {
+    protected boolean couldAcceptPassenger()
+    {
         return true;
     }
 
     @Override
-    public void openCustomInventoryScreen(Player pPlayer) {
+    public void openCustomInventoryScreen(Player pPlayer)
+    {
         pPlayer.openMenu(this);
-        if (!pPlayer.level().isClientSide) {
+        if (!pPlayer.level().isClientSide)
+        {
             this.gameEvent(GameEvent.CONTAINER_OPEN, pPlayer);
             PiglinAi.angerNearbyPiglins(pPlayer, true);
         }
     }
 
-    protected void moveAlongTrack(BlockPos pPos, BlockState pState) {
+    protected void moveAlongTrack(BlockPos pPos, BlockState pState)
+    {
         super.moveAlongTrack(pPos, pState);
         double delta = burnTicks > 0 ? 2D : 0.1D;
         boolean flag1 = false;
         Entity entity = this.getFirstPassenger();
-        if (entity instanceof Player) {
-            if (this.burnTicks == 0) {
+        if (entity instanceof Player)
+        {
+            if (this.burnTicks == 0)
+            {
                 Vec3 vec32 = entity.getDeltaMovement();
                 double d9 = vec32.horizontalDistanceSqr();
                 double d11 = this.getDeltaMovement().horizontalDistanceSqr();
-                if (d9 > 1.0E-4D && d11 < getMaxSpeed()) {
+                if (d9 > 1.0E-4D && d11 < getMaxSpeed())
+                {
                     this.setDeltaMovement(this.getDeltaMovement().add(vec32.x * delta, 0.0D, vec32.z * delta));
                     flag1 = false;
                 }
-            } else {
+            } else
+            {
                 Vec3 vec32 = this.getDeltaMovement();
                 double d9 = vec32.horizontalDistance();
-                if (d9 > 0.01D) {
+                if (d9 > 0.01D)
+                {
                     this.setDeltaMovement(vec32.add(vec32.x / d9 * delta, 0.0D, vec32.z / d9 * delta));
                     flag1 = false;
                 }
@@ -210,22 +226,27 @@ public class LocomotiveEntity extends MinecartChest implements HasCustomInventor
         }
     }
 
-    public void tick() {
+    public void tick()
+    {
         super.tick();
-        //Only consume fuel if the locomotive is moving
-        if (burnTicks > 0 && isMoving(0.01D)) {
+        // Only consume fuel if the locomotive is moving
+        if (burnTicks > 0 && isMoving(0.01D))
+        {
             burnTicks--;
         }
         ItemStack fuelStack = getItem(9);
         ItemStack fuelStack2 = getItem(10);
         ItemStack fuelStack3 = getItem(11);
-        if (burnTicks <= 0 && !fuelStack.isEmpty()) {
+        if (burnTicks <= 0 && !fuelStack.isEmpty())
+        {
             consumeFuel();
         }
-        if ((fuelStack.isEmpty() && !fuelStack2.isEmpty()) || (fuelStack2.isEmpty() && !fuelStack3.isEmpty())) {
+        if ((fuelStack.isEmpty() && !fuelStack2.isEmpty()) || (fuelStack2.isEmpty() && !fuelStack3.isEmpty()))
+        {
             cascadeFuelSlots();
         }
-        if (this.random.nextInt(4) == 0 && this.isMoving(2.5D)) {
+        if (this.random.nextInt(4) == 0 && this.isMoving(2.5D))
+        {
             this.level().addParticle(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 0.8D, this.getZ(), 0.0D, 0.0D, 0.0D);
         }
     }
@@ -243,8 +264,10 @@ public class LocomotiveEntity extends MinecartChest implements HasCustomInventor
         {
             // Try and consume a piece of fuel
             Fuel fuel = Fuel.get(fuelStack);
-            if (fuel != null) {
-                if (fuel.getDuration() > 0) {
+            if (fuel != null)
+            {
+                if (fuel.getDuration() > 0)
+                {
                     removeItem(9, 1);
                     burnTicks += fuel.getDuration();
                 }
@@ -252,7 +275,8 @@ public class LocomotiveEntity extends MinecartChest implements HasCustomInventor
         }
     }
 
-    private void cascadeFuelSlots() {
+    private void cascadeFuelSlots()
+    {
         // move stack from slot 10 to 9 if empty
         if (getItem(9).isEmpty() && !getItem(10).isEmpty())
         {

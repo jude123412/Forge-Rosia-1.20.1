@@ -1,7 +1,6 @@
 package com.jewey.rosia.common.blocks.block;
 
 import com.jewey.rosia.common.blocks.entity.ModBlockEntities;
-import com.jewey.rosia.common.blocks.entity.block_entity.CanningPressBlockEntity;
 import com.jewey.rosia.common.blocks.entity.block_entity.MagnetizerBlockEntity;
 import net.dries007.tfc.common.blocks.ExtendedProperties;
 import net.dries007.tfc.common.blocks.devices.DeviceBlock;
@@ -24,23 +23,27 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class magnetizer extends DeviceBlock {
-    public magnetizer(ExtendedProperties properties) {
+public class magnetizer extends DeviceBlock
+{
+    public magnetizer(ExtendedProperties properties)
+    {
         super(properties, InventoryRemoveBehavior.DROP);
     }
 
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
+    public BlockState getStateForPlacement(BlockPlaceContext context)
+    {
         return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
     // Voxel Shape
-    private static final VoxelShape SHAPE = Block.box(0,0,0,16,10,16);
+    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 10, 16);
 
     @Override
-    public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
+    public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext)
+    {
         return SHAPE;
     }
 
@@ -51,10 +54,13 @@ public class magnetizer extends DeviceBlock {
     }
 
     @Override
-    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
-        if (pState.getBlock() != pNewState.getBlock()) {
+    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving)
+    {
+        if (pState.getBlock() != pNewState.getBlock())
+        {
             BlockEntity blockEntity = pLevel.getBlockEntity(pPos);
-            if (blockEntity instanceof MagnetizerBlockEntity) {
+            if (blockEntity instanceof MagnetizerBlockEntity)
+            {
                 ((MagnetizerBlockEntity) blockEntity).drops();
             }
         }

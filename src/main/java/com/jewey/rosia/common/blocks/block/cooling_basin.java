@@ -22,7 +22,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class cooling_basin extends DeviceBlock {
+public class cooling_basin extends DeviceBlock
+{
     @Override
     @SuppressWarnings("deprecation")
     public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type)
@@ -31,15 +32,19 @@ public class cooling_basin extends DeviceBlock {
     }
 
     protected static final VoxelShape SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 14.0D, 16.0D);
-    public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
+    public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext)
+    {
         return SHAPE;
     }
 
     @Override
-    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
-        if (pState.getBlock() != pNewState.getBlock()) {
+    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving)
+    {
+        if (pState.getBlock() != pNewState.getBlock())
+        {
             BlockEntity blockEntity = pLevel.getBlockEntity(pPos);
-            if (blockEntity instanceof CoolingBasinBlockEntity) {
+            if (blockEntity instanceof CoolingBasinBlockEntity)
+            {
                 ((CoolingBasinBlockEntity) blockEntity).drops();
             }
         }
@@ -58,7 +63,7 @@ public class cooling_basin extends DeviceBlock {
         CoolingBasinBlockEntity basin = level.getBlockEntity(pos, ModBlockEntities.COOLING_BASIN_BLOCK_ENTITY.get()).orElse(null);
         if (basin != null)
         {
-            //Bucket/fluid-inventory interaction i.e. place fluid from hand into device
+            // Bucket/fluid-inventory interaction i.e. place fluid from hand into device
             final ItemStack stack = player.getItemInHand(hand);
             if (FluidHelpers.transferBetweenBlockEntityAndItem(stack, basin, player, hand))
             {

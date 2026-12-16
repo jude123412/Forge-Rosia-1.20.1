@@ -17,14 +17,17 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 
-public class CanningPressBlockEntityRenderer implements BlockEntityRenderer<CanningPressBlockEntity> {
-    public CanningPressBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
+public class CanningPressBlockEntityRenderer implements BlockEntityRenderer<CanningPressBlockEntity>
+{
+    public CanningPressBlockEntityRenderer(BlockEntityRendererProvider.Context context)
+    {
 
     }
 
     @Override
-    public void render(CanningPressBlockEntity pBlockEntity, float pPartialTick, PoseStack pPoseStack,
-                       MultiBufferSource pBufferSource, int pPackedLight, int pPackedOverlay) {
+    public void render(CanningPressBlockEntity pBlockEntity, float pPartialTick, PoseStack pPoseStack, MultiBufferSource pBufferSource, int pPackedLight,
+            int pPackedOverlay)
+    {
         ItemRenderer itemRenderer = Minecraft.getInstance().getItemRenderer();
 
         ItemStack itemStack = pBlockEntity.getRenderStack();
@@ -32,7 +35,8 @@ public class CanningPressBlockEntityRenderer implements BlockEntityRenderer<Cann
 
         // MUST BE IN ORDER OF TRANSLATE -> SCALE -> ROTATE
 
-        switch (pBlockEntity.getBlockState().getValue(canning_press.FACING)) {
+        switch (pBlockEntity.getBlockState().getValue(canning_press.FACING))
+        {
             case NORTH -> pPoseStack.translate(0.5f, 0.47f, 0.44f);
             case EAST -> pPoseStack.translate(0.56f, 0.47f, 0.5f);
             case SOUTH -> pPoseStack.translate(0.5f, 0.47f, 0.56f);
@@ -41,20 +45,21 @@ public class CanningPressBlockEntityRenderer implements BlockEntityRenderer<Cann
 
         pPoseStack.scale(0.4f, 0.4f, 0.4f);
 
-        switch (pBlockEntity.getBlockState().getValue(canning_press.FACING)) {
+        switch (pBlockEntity.getBlockState().getValue(canning_press.FACING))
+        {
             case SOUTH -> pPoseStack.mulPose(Axis.YP.rotationDegrees(0));
             case EAST -> pPoseStack.mulPose(Axis.YP.rotationDegrees(90));
             case NORTH -> pPoseStack.mulPose(Axis.YP.rotationDegrees(180));
             case WEST -> pPoseStack.mulPose(Axis.YP.rotationDegrees(270));
         }
 
-        itemRenderer.renderStatic(itemStack, ItemDisplayContext.GUI, getLightLevel(pBlockEntity.getLevel(),
-                        pBlockEntity.getBlockPos()),
+        itemRenderer.renderStatic(itemStack, ItemDisplayContext.GUI, getLightLevel(pBlockEntity.getLevel(), pBlockEntity.getBlockPos()),
                 OverlayTexture.NO_OVERLAY, pPoseStack, pBufferSource, pBlockEntity.getLevel(), 1);
         pPoseStack.popPose();
     }
 
-    private int getLightLevel(Level level, BlockPos pos) {
+    private int getLightLevel(Level level, BlockPos pos)
+    {
         int bLight = level.getBrightness(LightLayer.BLOCK, pos);
         int sLight = level.getBrightness(LightLayer.SKY, pos);
         return LightTexture.pack(bLight, sLight);

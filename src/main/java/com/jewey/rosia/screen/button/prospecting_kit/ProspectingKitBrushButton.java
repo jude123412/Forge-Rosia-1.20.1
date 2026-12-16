@@ -15,7 +15,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraftforge.network.PacketDistributor;
 
-public class ProspectingKitBrushButton extends Button {
+public class ProspectingKitBrushButton extends Button
+{
     public ProspectingKitBrushButton(int guiLeft, int guiTop)
     {
         super(guiLeft + 131, guiTop + 16, 36, 18, Component.nullToEmpty("Brush"), button -> {
@@ -34,7 +35,8 @@ public class ProspectingKitBrushButton extends Button {
     }
 
     @Override
-    public void onPress() {
+    public void onPress()
+    {
         super.onPress();
         playDownSound(Minecraft.getInstance().getSoundManager());
     }

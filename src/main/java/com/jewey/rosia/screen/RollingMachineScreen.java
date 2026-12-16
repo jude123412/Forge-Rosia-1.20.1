@@ -10,14 +10,12 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraftforge.energy.IEnergyStorage;
 
 public class RollingMachineScreen extends BlockEntityScreen<RollingMachineBlockEntity, RollingMachineContainer>
 {
-    private static final ResourceLocation TEXTURE =
-            new ResourceLocation(Rosia.MOD_ID, "textures/gui/rolling_machine.png");
+    private static final ResourceLocation TEXTURE = new ResourceLocation(Rosia.MOD_ID, "textures/gui/rolling_machine.png");
 
     public RollingMachineScreen(RollingMachineContainer container, Inventory playerInventory, Component name)
     {
@@ -27,13 +25,15 @@ public class RollingMachineScreen extends BlockEntityScreen<RollingMachineBlockE
     }
 
     @Override
-    protected void init() {
+    protected void init()
+    {
         super.init();
     }
 
     @Override
-    protected void renderBg(GuiGraphics graphics, float pPartialTick, int pMouseX, int pMouseY) {
-        //render gui
+    protected void renderBg(GuiGraphics graphics, float pPartialTick, int pMouseX, int pMouseY)
+    {
+        // render gui
         RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         RenderSystem.setShaderTexture(0, TEXTURE);
@@ -41,22 +41,22 @@ public class RollingMachineScreen extends BlockEntityScreen<RollingMachineBlockE
         int y = (height - imageHeight) / 2;
         graphics.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
 
-        //render crafting progress
-        if(menu.isCrafting()) {
+        // render crafting progress
+        if (menu.isCrafting())
+        {
             graphics.blit(RollingMachineScreen.TEXTURE, leftPos + 85, topPos + 48, 176, 0, menu.getScaledProgress(), 17);
         }
 
-        //render energy gradient
+        // render energy gradient
         final IEnergyStorage energy = blockEntity.getEnergyStorage();
         int height = 43;
         int width = 8;
-        int X = leftPos  + 156;
+        int X = leftPos + 156;
         int Y = topPos + 18;
-        int stored = (int)(height*(energy.getEnergyStored()/(float)energy.getMaxEnergyStored()));
-        if (menu.getBlockEntity().getEnergyStorage().getEnergyStored() > 0)  {
-            graphics.fillGradient(X, Y + (height-stored),
-                    X + width, Y + height,
-                    0xffb51500, 0xff600b00);
+        int stored = (int) (height * (energy.getEnergyStored() / (float) energy.getMaxEnergyStored()));
+        if (menu.getBlockEntity().getEnergyStorage().getEnergyStored() > 0)
+        {
+            graphics.fillGradient(X, Y + (height - stored), X + width, Y + height, 0xffb51500, 0xff600b00);
         }
     }
 
@@ -65,11 +65,11 @@ public class RollingMachineScreen extends BlockEntityScreen<RollingMachineBlockE
     {
         super.renderTooltip(graphics, mouseX, mouseY);
 
-        //render energy tooltip
+        // render energy tooltip
         if (RenderHelpers.isInside(mouseX, mouseY, leftPos + 155, topPos + 17, 10, 45))
         {
             final IEnergyStorage energy = blockEntity.getEnergyStorage();
-            final var text = Component.nullToEmpty(energy.getEnergyStored()+"/"+energy.getMaxEnergyStored()+" FE");
+            final var text = Component.nullToEmpty(energy.getEnergyStored() + "/" + energy.getMaxEnergyStored() + " FE");
             graphics.renderTooltip(font, text, mouseX, mouseY);
         }
     }

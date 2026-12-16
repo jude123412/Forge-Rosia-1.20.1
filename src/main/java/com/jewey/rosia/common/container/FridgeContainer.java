@@ -11,7 +11,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-
 public class FridgeContainer extends BlockEntityContainer<FridgeBlockEntity>
 {
 
@@ -29,19 +28,21 @@ public class FridgeContainer extends BlockEntityContainer<FridgeBlockEntity>
     protected boolean moveStack(ItemStack stack, int slotIndex)
     {
         return switch (typeOf(slotIndex))
+        {
+            case MAIN_INVENTORY, HOTBAR -> !moveItemStackTo(stack, 0, 9, false);
+            case CONTAINER ->
+            {
+                // Remove the preserved trait, pre-emptively, if the stack were to be
+                // transferred out. If any remains, then re-apply it.
+                FoodCapability.removeTrait(stack, RosiaFoodTraits.REFRIGERATED);
+                boolean result = !moveItemStackTo(stack, containerSlots, slots.size(), false);
+                if (result)
                 {
-                    case MAIN_INVENTORY, HOTBAR -> !moveItemStackTo(stack, 0, 9, false);
-                    case CONTAINER -> {
-                        // Remove the preserved trait, pre-emptively, if the stack were to be transferred out. If any remains, then re-apply it.
-                        FoodCapability.removeTrait(stack, RosiaFoodTraits.REFRIGERATED);
-                        boolean result = !moveItemStackTo(stack, containerSlots, slots.size(), false);
-                        if (result)
-                        {
-                            FoodCapability.applyTrait(stack, RosiaFoodTraits.REFRIGERATED);
-                        }
-                        yield result;
-                    }
-                };
+                    FoodCapability.applyTrait(stack, RosiaFoodTraits.REFRIGERATED);
+                }
+                yield result;
+            }
+        };
     }
 
     @Override
@@ -68,11 +69,22 @@ public class FridgeContainer extends BlockEntityContainer<FridgeBlockEntity>
         {
             final ItemStack stack = slot.getItem(); // The item in the current slot
             final ItemStack original = stack.copy(); // The original amount in the slot
-            if (moveStack(stack, index)) {return ItemStack.EMPTY;}
-            if (stack.getCount() == original.getCount()) {return ItemStack.EMPTY;}
+            if (moveStack(stack, index))
+            {
+                return ItemStack.EMPTY;
+            }
+            if (stack.getCount() == original.getCount())
+            {
+                return ItemStack.EMPTY;
+            }
             // Handle updates
-            if (stack.isEmpty()) {slot.set(ItemStack.EMPTY);}
-            else {slot.setChanged();}
+            if (stack.isEmpty())
+            {
+                slot.set(ItemStack.EMPTY);
+            } else
+            {
+                slot.setChanged();
+            }
             slot.onTake(player, stack);
             return original;
         }
@@ -80,7 +92,8 @@ public class FridgeContainer extends BlockEntityContainer<FridgeBlockEntity>
     }
 
     @Override
-    public boolean stillValid(Player pPlayer) {
+    public boolean stillValid(Player pPlayer)
+    {
         return true;
     }
 }

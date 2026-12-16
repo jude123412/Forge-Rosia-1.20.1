@@ -1,9 +1,12 @@
 package com.jewey.rosia.common.blocks.entity.block_entity;
 
+import static com.jewey.rosia.Rosia.MOD_ID;
+
 import com.jewey.rosia.common.blocks.block.fire_box;
 import com.jewey.rosia.common.blocks.entity.ModBlockEntities;
 import com.jewey.rosia.common.container.FireBoxContainer;
 import com.jewey.rosia.util.RosiaTags;
+import javax.annotation.Nullable;
 import net.dries007.tfc.common.TFCTags;
 import net.dries007.tfc.common.blockentities.TickableInventoryBlockEntity;
 import net.dries007.tfc.common.capabilities.PartialItemHandler;
@@ -35,21 +38,21 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 
-import javax.annotation.Nullable;
-
-import static com.jewey.rosia.Rosia.MOD_ID;
-
 public class FireBoxBlockEntity extends TickableInventoryBlockEntity<ItemStackHandler> implements ICalendarTickable, MenuProvider
 {
-    private final ItemStackHandler itemHandler = new ItemStackHandler(4) {
+    private final ItemStackHandler itemHandler = new ItemStackHandler(4)
+    {
         @Override
-        protected void onContentsChanged(int slot) {
+        protected void onContentsChanged(int slot)
+        {
             setChanged();
         }
 
         @Override
-        public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-            return switch (slot) {
+        public boolean isItemValid(int slot, @NotNull ItemStack stack)
+        {
+            return switch (slot)
+            {
                 case 0, 1, 2 -> stack.is(RosiaTags.Items.FIRE_BOX_FUEL);
                 case 3 -> stack.getItem() == TFCItems.POWDERS.get(Powder.WOOD_ASH).get();
                 default -> super.isItemValid(slot, stack);
@@ -58,15 +61,18 @@ public class FireBoxBlockEntity extends TickableInventoryBlockEntity<ItemStackHa
     };
 
     @Override
-    public boolean isItemValid(int slot, @NotNull ItemStack stack) {
-        return switch (slot) {
+    public boolean isItemValid(int slot, @NotNull ItemStack stack)
+    {
+        return switch (slot)
+        {
             case 0, 1, 2 -> stack.is(RosiaTags.Items.FIRE_BOX_FUEL);
             case 3 -> stack.getItem() == TFCItems.POWDERS.get(Powder.WOOD_ASH).get();
             default -> super.isItemValid(slot, stack);
         };
     }
 
-    public @NotNull Component getDisplayName() {
+    public @NotNull Component getDisplayName()
+    {
         return NAME;
     }
 
@@ -77,7 +83,6 @@ public class FireBoxBlockEntity extends TickableInventoryBlockEntity<ItemStackHa
     public static final int MAX_FIRE_BOX_AIR_TICKS = 900;
 
     private static final Component NAME = Component.translatable(MOD_ID + ".block_entity.fire_box");
-
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, FireBoxBlockEntity entity)
     {
@@ -99,14 +104,17 @@ public class FireBoxBlockEntity extends TickableInventoryBlockEntity<ItemStackHa
             }
 
             // Create wood ash when wooden fuel is done burning
-            if(entity.burnTicks <= 3 && entity.ash) {   // burnTicks must be an odd number more than 1 due to bellows/rain ticking down at 2, an even number
-                entity.inventory.setStackInSlot(OUTPUT_SLOT, new ItemStack(TFCItems.POWDERS.get(Powder.WOOD_ASH).get(),
-                        entity.inventory.getStackInSlot(OUTPUT_SLOT).getCount() + 1));
+            if (entity.burnTicks <= 3 && entity.ash)
+            { // burnTicks must be an odd number more than 1 due to bellows/rain ticking down
+              // at 2, an even number
+                entity.inventory.setStackInSlot(OUTPUT_SLOT,
+                        new ItemStack(TFCItems.POWDERS.get(Powder.WOOD_ASH).get(), entity.inventory.getStackInSlot(OUTPUT_SLOT).getCount() + 1));
                 entity.ash = false;
             }
 
             // Update fuel
-            if (entity.burnTicks < 0) {
+            if (entity.burnTicks < 0)
+            {
                 entity.burnTicks = 1;
             }
             if (entity.burnTicks > 0)
@@ -124,8 +132,7 @@ public class FireBoxBlockEntity extends TickableInventoryBlockEntity<ItemStackHa
             {
                 entity.extinguish();
             }
-        }
-        else if (entity.burnTemperature > 0)
+        } else if (entity.burnTemperature > 0)
         {
             entity.extinguish();
         }
@@ -157,7 +164,8 @@ public class FireBoxBlockEntity extends TickableInventoryBlockEntity<ItemStackHa
 
         // Re-light the firebox if empty and new fuel is added
         final ItemStack fuelStack = entity.inventory.getStackInSlot(SLOT_FUEL_MIN);
-        if (state.getValue(fire_box.HEAT) != 0 && !fuelStack.isEmpty() && entity.burnTemperature == 0 && !entity.consumeFuel()) {
+        if (state.getValue(fire_box.HEAT) != 0 && !fuelStack.isEmpty() && entity.burnTemperature == 0 && !entity.consumeFuel())
+        {
             entity.consumeFuel();
             entity.markForSync();
         }
@@ -193,8 +201,7 @@ public class FireBoxBlockEntity extends TickableInventoryBlockEntity<ItemStackHa
         lastPlayerTick = Integer.MIN_VALUE;
         syncableData = new IntArrayBuilder().add(() -> (int) temperature, value -> temperature = value);
 
-        sidedInventory
-                .on(new PartialItemHandler(inventory).insert(SLOT_FUEL_MIN, 1, SLOT_FUEL_MAX), Direction.Plane.HORIZONTAL)
+        sidedInventory.on(new PartialItemHandler(inventory).insert(SLOT_FUEL_MIN, 1, SLOT_FUEL_MAX), Direction.Plane.HORIZONTAL)
                 .on(new PartialItemHandler(inventory).extract(OUTPUT_SLOT), Direction.DOWN);
     }
 
@@ -214,8 +221,7 @@ public class FireBoxBlockEntity extends TickableInventoryBlockEntity<ItemStackHa
         final BlockState state = level.getBlockState(worldPosition);
         if (state.getValue(fire_box.HEAT) != 0)
         {
-            HeatCapability.Remainder remainder =
-                    HeatCapability.consumeFuelForTicks(ticks, inventory, burnTicks, burnTemperature, SLOT_FUEL_MIN, SLOT_FUEL_MAX);
+            HeatCapability.Remainder remainder = HeatCapability.consumeFuelForTicks(ticks, inventory, burnTicks, burnTemperature, SLOT_FUEL_MIN, SLOT_FUEL_MAX);
 
             burnTicks = remainder.burnTicks();
             burnTemperature = remainder.burnTemperature();
@@ -230,12 +236,14 @@ public class FireBoxBlockEntity extends TickableInventoryBlockEntity<ItemStackHa
     }
 
     @Override
-    public long getLastCalendarUpdateTick() {
+    public long getLastCalendarUpdateTick()
+    {
         return lastPlayerTick;
     }
 
     @Override
-    public void setLastCalendarUpdateTick(long l) {
+    public void setLastCalendarUpdateTick(long l)
+    {
         lastPlayerTick = l;
     }
 
@@ -254,7 +262,7 @@ public class FireBoxBlockEntity extends TickableInventoryBlockEntity<ItemStackHa
     }
     public float getBurnTicksInit()
     {
-        return  initBurnTicks;
+        return initBurnTicks;
     }
 
     public int getAirTicks()
@@ -295,9 +303,11 @@ public class FireBoxBlockEntity extends TickableInventoryBlockEntity<ItemStackHa
         super.saveAdditional(nbt);
     }
 
-    public void drops() {
+    public void drops()
+    {
         SimpleContainer inventory = new SimpleContainer(itemHandler.getSlots());
-        for (int i = 0; i < itemHandler.getSlots(); i++) {
+        for (int i = 0; i < itemHandler.getSlots(); i++)
+        {
             inventory.setItem(i, itemHandler.getStackInSlot(i));
         }
 
@@ -312,8 +322,10 @@ public class FireBoxBlockEntity extends TickableInventoryBlockEntity<ItemStackHa
     }
 
     @Override
-    public int getSlotStackLimit(int slot) {
-        return switch (slot) {
+    public int getSlotStackLimit(int slot)
+    {
+        return switch (slot)
+        {
             case 0, 1, 2 -> 4;
             default -> 64;
         };
@@ -323,7 +335,8 @@ public class FireBoxBlockEntity extends TickableInventoryBlockEntity<ItemStackHa
     {
         // Light the firebox
         final ItemStack fuelStack = firebox.inventory.getStackInSlot(SLOT_FUEL_MIN);
-        if (state.getValue(fire_box.HEAT) == 0 && !fuelStack.isEmpty() && firebox.burnTemperature == 0) {
+        if (state.getValue(fire_box.HEAT) == 0 && !fuelStack.isEmpty() && firebox.burnTemperature == 0)
+        {
             level.setBlock(worldPosition, state.setValue(fire_box.HEAT, 1), Block.UPDATE_ALL);
             firebox.markForSync();
             return true;
@@ -331,14 +344,13 @@ public class FireBoxBlockEntity extends TickableInventoryBlockEntity<ItemStackHa
         return false;
     }
 
-
     private boolean consumeFuel()
     {
         final ItemStack fuelStack = inventory.getStackInSlot(SLOT_FUEL_MIN);
         if (!fuelStack.isEmpty())
         {
-            //check for wood -> create wood ash when the fuel has been used
-            if(inventory.getStackInSlot(SLOT_FUEL_MIN).is(TFCTags.Items.LOG_PILE_LOGS))
+            // check for wood -> create wood ash when the fuel has been used
+            if (inventory.getStackInSlot(SLOT_FUEL_MIN).is(TFCTags.Items.LOG_PILE_LOGS))
             {
                 ash = true;
             }
@@ -349,7 +361,7 @@ public class FireBoxBlockEntity extends TickableInventoryBlockEntity<ItemStackHa
             if (fuel != null)
             {
                 initBurnTicks = (float) (fuel.getDuration() * 1.1);
-                burnTicks += fuel.getDuration() * 1.1;      // 10% more efficient
+                burnTicks += fuel.getDuration() * 1.1; // 10% more efficient
                 burnTemperature = fuel.getTemperature();
             }
             markForSync();
@@ -365,23 +377,25 @@ public class FireBoxBlockEntity extends TickableInventoryBlockEntity<ItemStackHa
         markForSync();
     }
 
-    private void cascadeFuelSlots() {
+    private void cascadeFuelSlots()
+    {
         // move stack from slot 1 to 0 if empty
-        if(inventory.getStackInSlot(0) == ItemStack.EMPTY
-                && inventory.getStackInSlot(1) != ItemStack.EMPTY ) {
+        if (inventory.getStackInSlot(0) == ItemStack.EMPTY && inventory.getStackInSlot(1) != ItemStack.EMPTY)
+        {
             inventory.setStackInSlot(0, inventory.getStackInSlot(1).copy());
             inventory.setStackInSlot(1, ItemStack.EMPTY);
         }
         // move stack from slot 2 to 1 if empty
-        else if(inventory.getStackInSlot(1) == ItemStack.EMPTY
-                && inventory.getStackInSlot(2) != ItemStack.EMPTY ) {
+        else if (inventory.getStackInSlot(1) == ItemStack.EMPTY && inventory.getStackInSlot(2) != ItemStack.EMPTY)
+        {
             inventory.setStackInSlot(1, inventory.getStackInSlot(2).copy());
             inventory.setStackInSlot(2, ItemStack.EMPTY);
         }
     }
 
     @Override
-    public void clearContent() {
+    public void clearContent()
+    {
 
     }
 }

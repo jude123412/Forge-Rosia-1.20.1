@@ -14,7 +14,6 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
-
 public class ElectricForgeContainer extends BlockEntityContainer<ElectricForgeBlockEntity> implements ButtonHandlerContainer
 {
 
@@ -34,13 +33,11 @@ public class ElectricForgeContainer extends BlockEntityContainer<ElectricForgeBl
     protected boolean moveStack(ItemStack stack, int slotIndex)
     {
         return switch (typeOf(slotIndex))
-                {
-                    case MAIN_INVENTORY, HOTBAR -> !moveItemStackTo(stack, ElectricForgeBlockEntity.SLOT_EXTRA_MIN,
-                            ElectricForgeBlockEntity.SLOT_EXTRA_MAX + 1, false)
-                            && !moveItemStackTo(stack, ElectricForgeBlockEntity.SLOT_INPUT_MIN,
-                            ElectricForgeBlockEntity.SLOT_INPUT_MAX + 1, false);
-                    case CONTAINER -> !moveItemStackTo(stack, containerSlots, slots.size(), false);
-                };
+        {
+            case MAIN_INVENTORY, HOTBAR -> !moveItemStackTo(stack, ElectricForgeBlockEntity.SLOT_EXTRA_MIN, ElectricForgeBlockEntity.SLOT_EXTRA_MAX + 1, false)
+                    && !moveItemStackTo(stack, ElectricForgeBlockEntity.SLOT_INPUT_MIN, ElectricForgeBlockEntity.SLOT_INPUT_MAX + 1, false);
+            case CONTAINER -> !moveItemStackTo(stack, containerSlots, slots.size(), false);
+        };
     }
 
     @Override
@@ -65,26 +62,35 @@ public class ElectricForgeContainer extends BlockEntityContainer<ElectricForgeBl
     }
 
     @Override
-    public void onButtonPress(int buttonID, @Nullable CompoundTag compoundTag) {
+    public void onButtonPress(int buttonID, @Nullable CompoundTag compoundTag)
+    {
         if (player instanceof ServerPlayer serverPlayer)
         {
-            if(!Screen.hasShiftDown()){
-                if (buttonID == 0) {
+            if (!Screen.hasShiftDown())
+            {
+                if (buttonID == 0)
+                {
                     blockEntity.upTemp(serverPlayer, 10);
                 }
-                if (buttonID == 1) {
+                if (buttonID == 1)
+                {
                     blockEntity.downTemp(serverPlayer, 10);
                 }
-            }
-            else if(Screen.hasShiftDown()){
-                if (buttonID == 0) {
+            } else if (Screen.hasShiftDown())
+            {
+                if (buttonID == 0)
+                {
                     blockEntity.upTemp(serverPlayer, 100);
                 }
-                if (buttonID == 1) {
+                if (buttonID == 1)
+                {
                     blockEntity.downTemp(serverPlayer, 100);
                 }
             }
-            if(buttonID == 2){ blockEntity.setTemp0(serverPlayer, 0); }
+            if (buttonID == 2)
+            {
+                blockEntity.setTemp0(serverPlayer, 0);
+            }
         }
     }
 
@@ -96,11 +102,22 @@ public class ElectricForgeContainer extends BlockEntityContainer<ElectricForgeBl
         {
             final ItemStack stack = slot.getItem(); // The item in the current slot
             final ItemStack original = stack.copy(); // The original amount in the slot
-            if (moveStack(stack, index)) {return ItemStack.EMPTY;}
-            if (stack.getCount() == original.getCount()) {return ItemStack.EMPTY;}
+            if (moveStack(stack, index))
+            {
+                return ItemStack.EMPTY;
+            }
+            if (stack.getCount() == original.getCount())
+            {
+                return ItemStack.EMPTY;
+            }
             // Handle updates
-            if (stack.isEmpty()) {slot.set(ItemStack.EMPTY);}
-            else {slot.setChanged();}
+            if (stack.isEmpty())
+            {
+                slot.set(ItemStack.EMPTY);
+            } else
+            {
+                slot.setChanged();
+            }
             slot.onTake(player, stack);
             return original;
         }
@@ -108,7 +125,8 @@ public class ElectricForgeContainer extends BlockEntityContainer<ElectricForgeBl
     }
 
     @Override
-    public boolean stillValid(Player pPlayer) {
+    public boolean stillValid(Player pPlayer)
+    {
         return true;
     }
 }

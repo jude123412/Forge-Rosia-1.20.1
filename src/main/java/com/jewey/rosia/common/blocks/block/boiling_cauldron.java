@@ -2,6 +2,7 @@ package com.jewey.rosia.common.blocks.block;
 
 import com.jewey.rosia.common.blocks.entity.ModBlockEntities;
 import com.jewey.rosia.common.blocks.entity.block_entity.BoilingCauldronBlockEntity;
+import java.util.Objects;
 import net.dries007.tfc.client.particle.TFCParticles;
 import net.dries007.tfc.common.blocks.ExtendedProperties;
 import net.dries007.tfc.common.blocks.devices.DeviceBlock;
@@ -14,7 +15,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -37,14 +37,13 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-import java.util.Objects;
-import java.util.Random;
-
-public class boiling_cauldron extends DeviceBlock {
+public class boiling_cauldron extends DeviceBlock
+{
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty LIT = BooleanProperty.create("lit");
 
-    public static VoxelShape makeShape(){
+    public static VoxelShape makeShape()
+    {
         VoxelShape shape = Shapes.empty();
         shape = Shapes.join(shape, Shapes.box(0.125, 0, 0.125, 0.1875, 1, 0.875), BooleanOp.OR);
         shape = Shapes.join(shape, Shapes.box(0.8125, 0, 0.125, 0.875, 1, 0.875), BooleanOp.OR);
@@ -57,7 +56,8 @@ public class boiling_cauldron extends DeviceBlock {
     private static final VoxelShape SHAPE = makeShape();
 
     @Override
-    public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
+    public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext)
+    {
         return SHAPE;
     }
 
@@ -69,15 +69,19 @@ public class boiling_cauldron extends DeviceBlock {
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
+    public BlockState getStateForPlacement(BlockPlaceContext context)
+    {
         return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
     @Override
-    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
-        if (pState.getBlock() != pNewState.getBlock()) {
+    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving)
+    {
+        if (pState.getBlock() != pNewState.getBlock())
+        {
             BlockEntity blockEntity = pLevel.getBlockEntity(pPos);
-            if (blockEntity instanceof BoilingCauldronBlockEntity) {
+            if (blockEntity instanceof BoilingCauldronBlockEntity)
+            {
                 ((BoilingCauldronBlockEntity) blockEntity).drops();
             }
         }
@@ -92,7 +96,8 @@ public class boiling_cauldron extends DeviceBlock {
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource rand)
     {
-        if (!state.getValue(LIT)) return;
+        if (!state.getValue(LIT))
+            return;
         double x = pos.getX() + 0.5D;
         double y = pos.getY();
         double z = pos.getZ() + 0.5D;
@@ -100,7 +105,8 @@ public class boiling_cauldron extends DeviceBlock {
         final float fillPercent = (float) entity.getFluidInTank(0).getAmount() / (float) entity.getTankCapacity(0);
         for (int i = 0; i < rand.nextInt(5) + 4; i++)
         {
-            level.addParticle(TFCParticles.BUBBLE.get(), false, x + rand.nextFloat() * 0.375 - 0.1875, y + (0.9 * fillPercent), z + rand.nextFloat() * 0.375 - 0.1875, 0, 0.05D, 0);
+            level.addParticle(TFCParticles.BUBBLE.get(), false, x + rand.nextFloat() * 0.375 - 0.1875, y + (0.9 * fillPercent),
+                    z + rand.nextFloat() * 0.375 - 0.1875, 0, 0.05D, 0);
         }
         level.addParticle(TFCParticles.STEAM.get(), false, x, y + (1.05 * fillPercent), z, Helpers.triangle(rand), 0.5, Helpers.triangle(rand));
         level.playLocalSound(x, y, z, SoundEvents.WATER_AMBIENT, SoundSource.BLOCKS, 1.0F, rand.nextFloat() * 0.7F + 0.4F, false);
@@ -109,7 +115,8 @@ public class boiling_cauldron extends DeviceBlock {
     @Override
     public void stepOn(Level world, BlockPos pos, BlockState state, Entity entity)
     {
-        if (!entity.fireImmune() && entity instanceof LivingEntity && !EnchantmentHelper.hasFrostWalker((LivingEntity) entity) && world.getBlockState(pos).getValue(LIT))
+        if (!entity.fireImmune() && entity instanceof LivingEntity && !EnchantmentHelper.hasFrostWalker((LivingEntity) entity)
+                && world.getBlockState(pos).getValue(LIT))
         {
             entity.hurt(entity.damageSources().hotFloor(), 1.0F);
         }
@@ -128,11 +135,11 @@ public class boiling_cauldron extends DeviceBlock {
         BoilingCauldronBlockEntity boiler = level.getBlockEntity(pos, ModBlockEntities.BOILING_CAULDRON_BLOCK_ENTITY.get()).orElse(null);
         if (boiler != null)
         {
-            //Bucket/fluid-inventory interaction i.e. place fluid from hand into device
+            // Bucket/fluid-inventory interaction i.e. place fluid from hand into device
             final ItemStack stack = player.getItemInHand(hand);
             if (FluidHelpers.transferBetweenBlockEntityAndItem(stack, boiler, player, hand))
             {
-            return InteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }
 
             else if (player instanceof ServerPlayer serverPlayer)

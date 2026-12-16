@@ -10,23 +10,26 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 
-public class ToolBeltScreen extends AbstractContainerScreen<ToolBeltContainer> {
-    private static final ResourceLocation TEXTURE =
-            new ResourceLocation(Rosia.MOD_ID, "textures/gui/leather_satchel_gui.png");
+public class ToolBeltScreen extends AbstractContainerScreen<ToolBeltContainer>
+{
+    private static final ResourceLocation TEXTURE = new ResourceLocation(Rosia.MOD_ID, "textures/gui/leather_satchel_gui.png");
 
-    public ToolBeltScreen(ToolBeltContainer pMenu, Inventory pPlayerInventory, Component pTitle) {
+    public ToolBeltScreen(ToolBeltContainer pMenu, Inventory pPlayerInventory, Component pTitle)
+    {
         super(pMenu, pPlayerInventory, pTitle);
         inventoryLabelY += 8;
         imageHeight += 8;
     }
     @Override
-    protected void init() {
+    protected void init()
+    {
         super.init();
     }
 
     @Override
-    protected void renderBg(GuiGraphics graphics, float pPartialTick, int pMouseX, int pMouseY) {
-        //render gui
+    protected void renderBg(GuiGraphics graphics, float pPartialTick, int pMouseX, int pMouseY)
+    {
+        // render gui
         RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         RenderSystem.setShaderTexture(0, TEXTURE);

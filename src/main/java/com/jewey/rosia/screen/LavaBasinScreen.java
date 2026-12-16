@@ -22,8 +22,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 public class LavaBasinScreen extends BlockEntityScreen<LavaBasinBlockEntity, LavaBasinContainer>
 {
-    public static final ResourceLocation TEXTURE =
-            new ResourceLocation(Rosia.MOD_ID,"textures/gui/lava_basin_gui.png");
+    public static final ResourceLocation TEXTURE = new ResourceLocation(Rosia.MOD_ID, "textures/gui/lava_basin_gui.png");
 
     public LavaBasinScreen(LavaBasinContainer container, Inventory playerInventory, Component name)
     {
@@ -33,7 +32,8 @@ public class LavaBasinScreen extends BlockEntityScreen<LavaBasinBlockEntity, Lav
     }
 
     @Override
-    protected void init() {
+    protected void init()
+    {
         super.init();
         addRenderableWidget(new LavaBasinSlag(blockEntity, getGuiLeft(), getGuiTop()));
     }
@@ -41,7 +41,7 @@ public class LavaBasinScreen extends BlockEntityScreen<LavaBasinBlockEntity, Lav
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY)
     {
-        //render gui
+        // render gui
         RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         RenderSystem.setShaderTexture(0, TEXTURE);
@@ -49,14 +49,14 @@ public class LavaBasinScreen extends BlockEntityScreen<LavaBasinBlockEntity, Lav
         int y = (height - imageHeight) / 2;
         graphics.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
 
-        //render temp indicator
+        // render temp indicator
         int temp = (int) (51 * blockEntity.getTemperature() / Heat.maxVisibleTemperature());
         if (temp > 0)
         {
             graphics.blit(TEXTURE, leftPos + 8, topPos + 76 - Math.min(51, temp), 176, 0, 15, 5);
         }
 
-        //render fluid
+        // render fluid
         blockEntity.getCapability(Capabilities.FLUID).ifPresent(fluidHandler -> {
             FluidStack fluidStack = fluidHandler.getFluidInTank(0);
             FluidStack fluidStack2 = new FluidStack(ModFluids.INVAR_FLUID.source().get(), blockEntity.getSlagLevel() * 100);
@@ -87,7 +87,7 @@ public class LavaBasinScreen extends BlockEntityScreen<LavaBasinBlockEntity, Lav
     {
         super.renderTooltip(graphics, mouseX, mouseY);
 
-        //render temp tooltip
+        // render temp tooltip
         if (RenderHelpers.isInside(mouseX, mouseY, leftPos + 8, topPos + 25, 15, 52))
         {
             final var text = TFCConfig.CLIENT.heatTooltipStyle.get().formatColored(blockEntity.getTemperature());
@@ -97,19 +97,23 @@ public class LavaBasinScreen extends BlockEntityScreen<LavaBasinBlockEntity, Lav
             }
         }
 
-        //render fluid tooltip
+        // render fluid tooltip
         blockEntity.getCapability(Capabilities.FLUID).ifPresent(fluidHandler -> {
             FluidStack fluidStack2 = new FluidStack(ModFluids.INVAR_FLUID.source().get(), blockEntity.getSlagLevel() * 100);
             final int trashFillHeight = (int) Math.ceil((float) 50 * fluidStack2.getAmount() / (float) 1000);
-            if (RenderHelpers.isInside(mouseX, mouseY, leftPos + 66, topPos + 25, 18, 50 - trashFillHeight)) {
+            if (RenderHelpers.isInside(mouseX, mouseY, leftPos + 66, topPos + 25, 18, 50 - trashFillHeight))
+            {
                 FluidStack fluid = fluidHandler.getFluidInTank(0);
-                if (!fluid.isEmpty()) {
+                if (!fluid.isEmpty())
+                {
                     graphics.renderTooltip(font, Tooltips.fluidUnitsOf(fluid), mouseX, mouseY);
                 }
             }
-            if (RenderHelpers.isInside(mouseX, mouseY, leftPos + 66, topPos + 76 - trashFillHeight, 18, trashFillHeight)) {
+            if (RenderHelpers.isInside(mouseX, mouseY, leftPos + 66, topPos + 76 - trashFillHeight, 18, trashFillHeight))
+            {
                 Component text = Component.nullToEmpty(blockEntity.getSlagLevel() * 100 + " mB of Slag");
-                if (!fluidStack2.isEmpty()) {
+                if (!fluidStack2.isEmpty())
+                {
                     graphics.renderTooltip(font, text, mouseX, mouseY);
                 }
             }

@@ -35,8 +35,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import org.jetbrains.annotations.Nullable;
 
-public class power_conduit extends DeviceBlock implements DirectionPropertyBlock, IFluidLoggable {
-    public power_conduit(ExtendedProperties properties) {
+public class power_conduit extends DeviceBlock implements DirectionPropertyBlock, IFluidLoggable
+{
+    public power_conduit(ExtendedProperties properties)
+    {
         super(properties, InventoryRemoveBehavior.DROP);
         registerDefaultState(DirectionPropertyBlock.setAllDirections(getStateDefinition().any(), false));
         registerDefaultState(getStateDefinition().any().setValue(EXTRACT, false));
@@ -58,7 +60,7 @@ public class power_conduit extends DeviceBlock implements DirectionPropertyBlock
         final VoxelShape down = box(5, 0, 5, 11, 5, 11);
 
         // Must match Direction.ordinal order
-        final VoxelShape[] directions = new VoxelShape[] {down, up, north, south, east, west};
+        final VoxelShape[] directions = new VoxelShape[]{down, up, north, south, east, west};
 
         final VoxelShape center = box(5, 5, 5, 11, 11, 11);
 
@@ -77,14 +79,16 @@ public class power_conduit extends DeviceBlock implements DirectionPropertyBlock
     }
 
     @Override
-    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos)
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos,
+            BlockPos neighborPos)
     {
         FluidHelpers.tickFluid(level, currentPos, state);
         return updateConnectedSides(level, currentPos, state, null);
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
+    public BlockState getStateForPlacement(BlockPlaceContext context)
+    {
         final FluidState fluidState = context.getLevel().getFluidState(context.getClickedPos());
         final BlockState state = updateConnectedSides(context.getLevel(), context.getClickedPos(), defaultBlockState(), context.getNearestLookingDirection());
         if (getFluidProperty().canContain(fluidState.getType()))
@@ -97,22 +101,26 @@ public class power_conduit extends DeviceBlock implements DirectionPropertyBlock
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
     {
-        if(this == ModBlocks.POWER_CONDUIT.get()) {
+        if (this == ModBlocks.POWER_CONDUIT.get())
+        {
             int index = 0;
-            for (Direction side : Helpers.DIRECTIONS) {
-                if (state.getValue(DirectionPropertyBlock.getProperty(side))) {
+            for (Direction side : Helpers.DIRECTIONS)
+            {
+                if (state.getValue(DirectionPropertyBlock.getProperty(side)))
+                {
                     index |= 1 << side.ordinal();
                 }
             }
             return SHAPES[index];
-        }
-        else return Shapes.block();
+        } else
+            return Shapes.block();
     }
 
     private BlockState updateConnectedSides(LevelAccessor level, BlockPos pos, BlockState state, @Nullable Direction defaultDirection)
     {
         int openSides = 0;
-        @Nullable Direction openDirection = null;
+        @Nullable
+        Direction openDirection = null;
         for (final Direction direction : Helpers.DIRECTIONS)
         {
             final BooleanProperty property = DirectionPropertyBlock.getProperty(direction);
@@ -137,7 +145,8 @@ public class power_conduit extends DeviceBlock implements DirectionPropertyBlock
         if (openSides == 0)
         {
             // Either we called this method with a non-null default direction, or
-            // The state must have already been in-world, which must have had at least one direction previously, which we would have taken as the default
+            // The state must have already been in-world, which must have had at least one
+            // direction previously, which we would have taken as the default
             assert defaultDirection != null;
 
             return state.setValue(DirectionPropertyBlock.getProperty(defaultDirection), true)
@@ -145,7 +154,8 @@ public class power_conduit extends DeviceBlock implements DirectionPropertyBlock
         }
         if (openSides == 1)
         {
-            // If we only have a single open side, then we always treat this as a straight conduit.
+            // If we only have a single open side, then we always treat this as a straight
+            // conduit.
             return state.setValue(DirectionPropertyBlock.getProperty(openDirection.getOpposite()), true);
         }
 
@@ -156,26 +166,28 @@ public class power_conduit extends DeviceBlock implements DirectionPropertyBlock
     {
         BlockEntity entity = level.getBlockEntity(pos.relative(direction));
         BlockEntity thisEntity = level.getBlockEntity(pos);
-        if(entity != null && thisEntity != null
-                && entity == ModBlockEntities.POWER_CONDUIT_BLOCK_ENTITY.get().getBlockEntity(level, pos.relative(direction))
-                && thisEntity == ModBlockEntities.POWER_CONDUIT_BLOCK_ENTITY.get().getBlockEntity(level, pos)) {
-            if(entity.getBlockState().getValue(EXTRACT) && thisEntity.getBlockState().getValue(EXTRACT)) {
+        if (entity != null && thisEntity != null && entity == ModBlockEntities.POWER_CONDUIT_BLOCK_ENTITY.get().getBlockEntity(level, pos.relative(direction))
+                && thisEntity == ModBlockEntities.POWER_CONDUIT_BLOCK_ENTITY.get().getBlockEntity(level, pos))
+        {
+            if (entity.getBlockState().getValue(EXTRACT) && thisEntity.getBlockState().getValue(EXTRACT))
+            {
                 // Extractors cannot connect to one another
                 return false;
             }
         }
-        return state.getBlock() == this
-                || state.getBlock() == ModBlocks.POWER_CONDUIT.get()
-                || state.getBlock() == ModBlocks.ENCASED_POWER_CONDUIT.get()
+        return state.getBlock() == this || state.getBlock() == ModBlocks.POWER_CONDUIT.get() || state.getBlock() == ModBlocks.ENCASED_POWER_CONDUIT.get()
                 || (entity != null && entity.getCapability(ForgeCapabilities.ENERGY).isPresent());
     }
 
     @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if(state.getBlock() != newState.getBlock()) {
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving)
+    {
+        if (state.getBlock() != newState.getBlock())
+        {
             BlockEntity entity = level.getBlockEntity(pos);
-            if(entity instanceof PowerConduitBlockEntity) {
-               ( (PowerConduitBlockEntity) entity).removeNetworkOnUpdate(state);
+            if (entity instanceof PowerConduitBlockEntity)
+            {
+                ((PowerConduitBlockEntity) entity).removeNetworkOnUpdate(state);
             }
         }
         super.onRemove(state, level, pos, newState, isMoving);
@@ -189,7 +201,8 @@ public class power_conduit extends DeviceBlock implements DirectionPropertyBlock
     }
 
     @Override
-    public FluidState getFluidState(BlockState state) {
+    public FluidState getFluidState(BlockState state)
+    {
         return IFluidLoggable.super.getFluidLoggedState(state);
     }
 
@@ -220,7 +233,8 @@ public class power_conduit extends DeviceBlock implements DirectionPropertyBlock
 
     @Nullable
     @Override
-    public BlockEntity newBlockEntity(BlockPos pPos, BlockState pState) {
+    public BlockEntity newBlockEntity(BlockPos pPos, BlockState pState)
+    {
         return new PowerConduitBlockEntity(pPos, pState);
     }
 }

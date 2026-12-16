@@ -2,6 +2,7 @@ package com.jewey.rosia.common.blocks.block;
 
 import com.jewey.rosia.common.blocks.entity.ModBlockEntities;
 import com.jewey.rosia.common.blocks.entity.block_entity.SteamGeneratorBlockEntity;
+import java.util.List;
 import net.dries007.tfc.common.blocks.ExtendedProperties;
 import net.dries007.tfc.common.blocks.devices.DeviceBlock;
 import net.dries007.tfc.common.fluids.FluidHelpers;
@@ -16,7 +17,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -36,23 +36,25 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
-import java.util.Random;
-
-public class steam_generator extends DeviceBlock {
+public class steam_generator extends DeviceBlock
+{
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty STEAM = BooleanProperty.create("steam");
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
+    public BlockState getStateForPlacement(BlockPlaceContext context)
+    {
         return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
     @Override
-    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
-        if (pState.getBlock() != pNewState.getBlock()) {
+    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving)
+    {
+        if (pState.getBlock() != pNewState.getBlock())
+        {
             BlockEntity blockEntity = pLevel.getBlockEntity(pPos);
-            if (blockEntity instanceof SteamGeneratorBlockEntity) {
+            if (blockEntity instanceof SteamGeneratorBlockEntity)
+            {
                 ((SteamGeneratorBlockEntity) blockEntity).drops();
             }
         }
@@ -67,7 +69,8 @@ public class steam_generator extends DeviceBlock {
     @Override
     public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource rand)
     {
-        if (!state.getValue(STEAM)) return;
+        if (!state.getValue(STEAM))
+            return;
         double x = pos.getX() + 0.5D;
         double y = pos.getY() + 0.875D;
         double z = pos.getZ() + 0.5D;
@@ -89,7 +92,8 @@ public class steam_generator extends DeviceBlock {
     @Override
     public void stepOn(Level world, BlockPos pos, BlockState state, Entity entity)
     {
-        if (!entity.fireImmune() && entity instanceof LivingEntity && !EnchantmentHelper.hasFrostWalker((LivingEntity) entity) && world.getBlockState(pos).getValue(STEAM))
+        if (!entity.fireImmune() && entity instanceof LivingEntity && !EnchantmentHelper.hasFrostWalker((LivingEntity) entity)
+                && world.getBlockState(pos).getValue(STEAM))
         {
             entity.hurt(entity.damageSources().hotFloor(), 1.0F);
         }
@@ -108,11 +112,11 @@ public class steam_generator extends DeviceBlock {
         SteamGeneratorBlockEntity forge = level.getBlockEntity(pos, ModBlockEntities.STEAM_GENERATOR_BLOCK_ENTITY.get()).orElse(null);
         if (forge != null)
         {
-            //Bucket/fluid-inventory interaction i.e. place fluid from hand into device
+            // Bucket/fluid-inventory interaction i.e. place fluid from hand into device
             final ItemStack stack = player.getItemInHand(hand);
             if (FluidHelpers.transferBetweenBlockEntityAndItem(stack, forge, player, hand))
             {
-            return InteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }
 
             else if (player instanceof ServerPlayer serverPlayer)
@@ -125,7 +129,8 @@ public class steam_generator extends DeviceBlock {
     }
 
     @Override
-    public void appendHoverText(ItemStack pStack, @Nullable BlockGetter pLevel, List<Component> components, TooltipFlag pFlag) {
+    public void appendHoverText(ItemStack pStack, @Nullable BlockGetter pLevel, List<Component> components, TooltipFlag pFlag)
+    {
         components.add(Component.nullToEmpty("Max 5 FE/Tick").copy().withStyle(ChatFormatting.GREEN));
         super.appendHoverText(pStack, pLevel, components, pFlag);
     }

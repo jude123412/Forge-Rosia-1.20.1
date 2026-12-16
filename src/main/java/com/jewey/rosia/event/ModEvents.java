@@ -1,6 +1,8 @@
 package com.jewey.rosia.event;
 
 import com.jewey.rosia.Rosia;
+import java.io.IOException;
+import java.nio.file.Path;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.PathPackResources;
@@ -13,12 +15,8 @@ import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.forgespi.locating.IModFile;
 
-import java.io.IOException;
-import java.nio.file.Path;
-
-
-
-public class ModEvents {
+public class ModEvents
+{
 
     public static void init()
     {
@@ -28,9 +26,9 @@ public class ModEvents {
     }
 
     /*
-    MIT License
-    Copyright (c) 2022 eerussianguy
-    https://github.com/eerussianguy/firmalife/blob/1.20.x/src/main/java/com/eerussianguy/firmalife/common/FLEvents.java
+     * MIT License Copyright (c) 2022 eerussianguy
+     * https://github.com/eerussianguy/firmalife/blob/1.20.x/src/main/java/com/
+     * eerussianguy/firmalife/common/FLEvents.java
      */
     public static void onPackFinder(AddPackFindersEvent event)
     {
@@ -46,15 +44,13 @@ public class ModEvents {
                     if (metadata != null)
                     {
                         Rosia.LOGGER.info("Injecting Rosia override pack");
-                        event.addRepositorySource(consumer ->
-                                consumer.accept(Pack.readMetaAndCreate("rosia_data", Component.literal("Rosia Resources"), true, id -> pack, PackType.CLIENT_RESOURCES, Pack.Position.TOP, PackSource.BUILT_IN))
-                        );
+                        event.addRepositorySource(consumer -> consumer.accept(Pack.readMetaAndCreate("rosia_data", Component.literal("Rosia Resources"), true,
+                                id -> pack, PackType.CLIENT_RESOURCES, Pack.Position.TOP, PackSource.BUILT_IN)));
                     }
                 }
 
             }
-        }
-        catch (IOException e)
+        } catch (IOException e)
         {
             throw new RuntimeException(e);
         }

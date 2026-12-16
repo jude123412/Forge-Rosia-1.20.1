@@ -16,24 +16,26 @@ import net.minecraftforge.energy.IEnergyStorage;
 
 public class MechanicalGeneratorScreen extends BlockEntityScreen<MechanicalGeneratorBlockEntity, MechanicalGeneratorContainer>
 {
-    public static final ResourceLocation TEXTURE =
-            new ResourceLocation(Rosia.MOD_ID, "textures/gui/nickel_iron_battery_gui.png");
+    public static final ResourceLocation TEXTURE = new ResourceLocation(Rosia.MOD_ID, "textures/gui/nickel_iron_battery_gui.png");
 
-    public MechanicalGeneratorScreen(MechanicalGeneratorContainer pMenu, Inventory pPlayerInventory, Component pTitle) {
+    public MechanicalGeneratorScreen(MechanicalGeneratorContainer pMenu, Inventory pPlayerInventory, Component pTitle)
+    {
         super(pMenu, pPlayerInventory, pTitle, TEXTURE);
         inventoryLabelY += 0;
         imageHeight += 0;
     }
 
     @Override
-    protected void init() {
+    protected void init()
+    {
         super.init();
         addRenderableWidget(new MechanicalGeneratorEnergyOutputToggle(blockEntity, getGuiLeft(), getGuiTop()));
     }
 
     @Override
-    protected void renderBg(GuiGraphics graphics, float pPartialTick, int pMouseX, int pMouseY) {
-        //render gui
+    protected void renderBg(GuiGraphics graphics, float pPartialTick, int pMouseX, int pMouseY)
+    {
+        // render gui
         RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         RenderSystem.setShaderTexture(0, TEXTURE);
@@ -41,17 +43,16 @@ public class MechanicalGeneratorScreen extends BlockEntityScreen<MechanicalGener
         int y = (height - imageHeight) / 2;
         graphics.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
 
-        //render energy gradient
+        // render energy gradient
         final IEnergyStorage energy = blockEntity.getEnergyStorage();
         int height = 43;
         int width = 8;
-        int X = leftPos  + 84;
+        int X = leftPos + 84;
         int Y = topPos + 18;
-        int stored = (int)(height*(energy.getEnergyStored()/(float)energy.getMaxEnergyStored()));
-        if (menu.getBlockEntity().getEnergyStorage().getEnergyStored() > 0)  {
-            graphics.fillGradient(X, Y + (height-stored),
-                    X + width, Y + height,
-                    0xffb51500, 0xff600b00);
+        int stored = (int) (height * (energy.getEnergyStored() / (float) energy.getMaxEnergyStored()));
+        if (menu.getBlockEntity().getEnergyStorage().getEnergyStored() > 0)
+        {
+            graphics.fillGradient(X, Y + (height - stored), X + width, Y + height, 0xffb51500, 0xff600b00);
         }
     }
 
@@ -60,17 +61,18 @@ public class MechanicalGeneratorScreen extends BlockEntityScreen<MechanicalGener
     {
         super.renderTooltip(graphics, mouseX, mouseY);
 
-        //render energy tooltip
+        // render energy tooltip
         if (RenderHelpers.isInside(mouseX, mouseY, leftPos + 83, topPos + 17, 10, 45))
         {
             final IEnergyStorage energy = blockEntity.getEnergyStorage();
-            final var text = Component.nullToEmpty(energy.getEnergyStored()+"/"+energy.getMaxEnergyStored()+" FE");
+            final var text = Component.nullToEmpty(energy.getEnergyStored() + "/" + energy.getMaxEnergyStored() + " FE");
             graphics.renderTooltip(font, text, mouseX, mouseY);
         }
     }
 
     @Override
-    protected void renderLabels(GuiGraphics graphics, int pMouseX, int pMouseY) {
+    protected void renderLabels(GuiGraphics graphics, int pMouseX, int pMouseY)
+    {
         graphics.drawWordWrap(this.font, this.title, this.titleLabelX, this.titleLabelY, 70, 4210752);
         graphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 4210752, false);
     }

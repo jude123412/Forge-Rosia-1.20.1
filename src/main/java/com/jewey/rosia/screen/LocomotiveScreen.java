@@ -12,16 +12,16 @@ import net.minecraft.world.entity.player.Inventory;
 
 public class LocomotiveScreen extends TFCContainerScreen<LocomotiveContainer>
 {
-    private static final ResourceLocation TEXTURE =
-            new ResourceLocation(Rosia.MOD_ID, "textures/gui/locomotive.png");
-    public LocomotiveScreen(LocomotiveContainer container, Inventory playerInventory, Component name) {
+    private static final ResourceLocation TEXTURE = new ResourceLocation(Rosia.MOD_ID, "textures/gui/locomotive.png");
+    public LocomotiveScreen(LocomotiveContainer container, Inventory playerInventory, Component name)
+    {
         super(container, playerInventory, name, TEXTURE);
     }
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY)
     {
-        //render gui
+        // render gui
         RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         RenderSystem.setShaderTexture(0, TEXTURE);

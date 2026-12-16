@@ -14,7 +14,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -31,22 +30,25 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
-import java.util.Random;
-
-public class lava_basin extends DeviceBlock {
+public class lava_basin extends DeviceBlock
+{
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty LIT = BooleanProperty.create("lit");
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
+    public BlockState getStateForPlacement(BlockPlaceContext context)
+    {
         return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
     @Override
-    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
-        if (pState.getBlock() != pNewState.getBlock()) {
+    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving)
+    {
+        if (pState.getBlock() != pNewState.getBlock())
+        {
             BlockEntity blockEntity = pLevel.getBlockEntity(pPos);
-            if (blockEntity instanceof LavaBasinBlockEntity) {
+            if (blockEntity instanceof LavaBasinBlockEntity)
+            {
                 ((LavaBasinBlockEntity) blockEntity).drops();
             }
         }
@@ -61,7 +63,8 @@ public class lava_basin extends DeviceBlock {
     @Override
     public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource rand)
     {
-        if (!state.getValue(LIT)) return;
+        if (!state.getValue(LIT))
+            return;
         double x = pos.getX() + 0.5D;
         double y = pos.getY() + 0.875D;
         double z = pos.getZ() + 0.5D;
@@ -83,7 +86,8 @@ public class lava_basin extends DeviceBlock {
     @Override
     public void stepOn(Level world, BlockPos pos, BlockState state, Entity entity)
     {
-        if (!entity.fireImmune() && entity instanceof LivingEntity && !EnchantmentHelper.hasFrostWalker((LivingEntity) entity) && world.getBlockState(pos).getValue(LIT))
+        if (!entity.fireImmune() && entity instanceof LivingEntity && !EnchantmentHelper.hasFrostWalker((LivingEntity) entity)
+                && world.getBlockState(pos).getValue(LIT))
         {
             entity.hurt(entity.damageSources().hotFloor(), 1.0F);
         }
@@ -102,11 +106,11 @@ public class lava_basin extends DeviceBlock {
         LavaBasinBlockEntity basin = level.getBlockEntity(pos, ModBlockEntities.LAVA_BASIN_BLOCK_ENTITY.get()).orElse(null);
         if (basin != null)
         {
-            //Bucket/fluid-inventory interaction i.e. place fluid from hand into device
+            // Bucket/fluid-inventory interaction i.e. place fluid from hand into device
             final ItemStack stack = player.getItemInHand(hand);
             if (FluidHelpers.transferBetweenBlockEntityAndItem(stack, basin, player, hand))
             {
-            return InteractionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }
 
             else if (player instanceof ServerPlayer serverPlayer)

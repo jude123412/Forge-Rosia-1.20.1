@@ -18,8 +18,8 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
-
-public class ModClientEvents {
+public class ModClientEvents
+{
 
     public static void init()
     {
@@ -29,7 +29,8 @@ public class ModClientEvents {
         bus.addListener(ModClientEvents::clientSetup);
     }
 
-    public static void registerRenderers(final EntityRenderersEvent.RegisterRenderers event) {
+    public static void registerRenderers(final EntityRenderersEvent.RegisterRenderers event)
+    {
         event.registerBlockEntityRenderer(ModBlockEntities.CANNING_PRESS_BLOCK_ENTITY.get(), CanningPressBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.BOILING_CAULDRON_BLOCK_ENTITY.get(), ctx -> new BoilingCauldronBlockEntityRenderer());
         event.registerBlockEntityRenderer(ModBlockEntities.MECHANICAL_GENERATOR_BLOCK_ENTITY.get(), ctx -> new MechanicalGeneratorBlockEntityRenderer());
@@ -47,8 +48,7 @@ public class ModClientEvents {
                 if (entity == null)
                 {
                     return 0.0F;
-                }
-                else
+                } else
                 {
                     return entity instanceof Player player && TFCFishingRodItem.isThisTheHeldRod(player, stack) && player.fishing != null ? 1.0F : 0.0F;
                 }
@@ -59,17 +59,19 @@ public class ModClientEvents {
                 if (entity == null)
                 {
                     return 0.0F;
-                }
-                else
+                } else
                 {
                     return entity instanceof Player && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0f : 0.0f;
                 }
             });
 
             Item javelin = ModItems.PURPLE_STEEL_JAVELIN.get();
-            ItemProperties.register(javelin, Helpers.identifier("throwing"), (stack, level, entity, unused) ->
-                    entity != null && ((entity.isUsingItem() && entity.getUseItem() == stack) || (entity instanceof Monster monster && monster.isAggressive())) ? 1.0F : 0.0F
-            );
+            ItemProperties
+                    .register(javelin, Helpers.identifier("throwing"),
+                            (stack, level, entity, unused) -> entity != null
+                                    && ((entity.isUsingItem() && entity.getUseItem() == stack) || (entity instanceof Monster monster && monster.isAggressive()))
+                                            ? 1.0F
+                                            : 0.0F);
         });
     }
 }

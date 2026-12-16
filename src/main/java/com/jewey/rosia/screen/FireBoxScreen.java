@@ -16,8 +16,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 public class FireBoxScreen extends BlockEntityScreen<FireBoxBlockEntity, FireBoxContainer>
 {
-    public static final ResourceLocation TEXTURE =
-            new ResourceLocation(Rosia.MOD_ID,"textures/gui/firebox_gui.png");
+    public static final ResourceLocation TEXTURE = new ResourceLocation(Rosia.MOD_ID, "textures/gui/firebox_gui.png");
 
     public FireBoxScreen(FireBoxContainer container, Inventory playerInventory, Component name)
     {
@@ -29,7 +28,7 @@ public class FireBoxScreen extends BlockEntityScreen<FireBoxBlockEntity, FireBox
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY)
     {
-        //render gui
+        // render gui
         RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         RenderSystem.setShaderTexture(0, TEXTURE);
@@ -37,14 +36,14 @@ public class FireBoxScreen extends BlockEntityScreen<FireBoxBlockEntity, FireBox
         int y = (height - imageHeight) / 2;
         graphics.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
 
-        //render temp indicator
+        // render temp indicator
         int temp = (int) (51 * blockEntity.getTemperature() / Heat.maxVisibleTemperature());
         if (temp > 0)
         {
             graphics.blit(TEXTURE, leftPos + 8, topPos + 76 - Math.min(51, temp), 176, 0, 15, 5);
         }
 
-        //render burn progress
+        // render burn progress
         float getBurnProgress = (blockEntity.getBurnTicks() / blockEntity.getBurnTicksInit()) * 15;
         graphics.blit(TEXTURE, leftPos + 78, topPos + 50 - (int) getBurnProgress, 176, 20 - (int) getBurnProgress, 19, (int) getBurnProgress);
     }
@@ -54,7 +53,7 @@ public class FireBoxScreen extends BlockEntityScreen<FireBoxBlockEntity, FireBox
     {
         super.renderTooltip(graphics, mouseX, mouseY);
 
-        //render temp tooltip
+        // render temp tooltip
         if (RenderHelpers.isInside(mouseX, mouseY, leftPos + 8, topPos + 25, 15, 52))
         {
             final var text = TFCConfig.CLIENT.heatTooltipStyle.get().formatColored(blockEntity.getTemperature());

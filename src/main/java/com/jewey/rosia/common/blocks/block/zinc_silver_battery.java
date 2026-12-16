@@ -2,6 +2,7 @@ package com.jewey.rosia.common.blocks.block;
 
 import com.jewey.rosia.common.blocks.entity.ModBlockEntities;
 import com.jewey.rosia.common.blocks.entity.block_entity.ZincSilverBatteryBlockEntity;
+import java.util.List;
 import net.dries007.tfc.common.blocks.ExtendedProperties;
 import net.dries007.tfc.common.blocks.devices.DeviceBlock;
 import net.dries007.tfc.util.Helpers;
@@ -26,18 +27,19 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
-
-public class zinc_silver_battery extends DeviceBlock {
+public class zinc_silver_battery extends DeviceBlock
+{
 
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
-    public zinc_silver_battery(ExtendedProperties properties) {
+    public zinc_silver_battery(ExtendedProperties properties)
+    {
         super(properties, InventoryRemoveBehavior.SAVE);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder)
+    {
         builder.add(FACING);
     }
 
@@ -58,27 +60,32 @@ public class zinc_silver_battery extends DeviceBlock {
     }
 
     @Override
-    public void appendHoverText(ItemStack pStack, @Nullable BlockGetter pLevel, List<Component> components, TooltipFlag pFlag) {
+    public void appendHoverText(ItemStack pStack, @Nullable BlockGetter pLevel, List<Component> components, TooltipFlag pFlag)
+    {
         final CompoundTag tag = pStack.getTagElement(Helpers.BLOCK_ENTITY_TAG);
-        if(pStack.hasTag() && tag != null){
+        if (pStack.hasTag() && tag != null)
+        {
             int energy = tag.getInt("energy");
             components.add(Component.nullToEmpty(energy + "/5000 FE").copy().withStyle(ChatFormatting.GREEN));
-        }
-        else {
+        } else
+        {
             components.add(Component.nullToEmpty("0/5000 FE").copy().withStyle(ChatFormatting.GREEN));
         }
         super.appendHoverText(pStack, pLevel, components, pFlag);
     }
 
-    //For comparator output
-    public boolean hasAnalogOutputSignal(BlockState pState) {
+    // For comparator output
+    public boolean hasAnalogOutputSignal(BlockState pState)
+    {
         return true;
     }
 
-    public int getAnalogOutputSignal(BlockState pBlockState, Level pLevel, BlockPos pPos) {
+    public int getAnalogOutputSignal(BlockState pBlockState, Level pLevel, BlockPos pPos)
+    {
         BlockEntity blockentity = pLevel.getBlockEntity(pPos);
-        if (blockentity instanceof ZincSilverBatteryBlockEntity) {
-            return ((ZincSilverBatteryBlockEntity)blockentity).getRedstoneSignal();
+        if (blockentity instanceof ZincSilverBatteryBlockEntity)
+        {
+            return ((ZincSilverBatteryBlockEntity) blockentity).getRedstoneSignal();
         }
         return 0;
     }

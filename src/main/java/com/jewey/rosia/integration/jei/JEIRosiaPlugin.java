@@ -4,6 +4,7 @@ import com.jewey.rosia.Rosia;
 import com.jewey.rosia.common.blocks.ModBlocks;
 import com.jewey.rosia.recipe.*;
 import com.jewey.rosia.screen.*;
+import java.util.List;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.helpers.IGuiHelper;
@@ -19,17 +20,18 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeManager;
 
-import java.util.List;
-
 @JeiPlugin
-public class JEIRosiaPlugin implements IModPlugin {
+public class JEIRosiaPlugin implements IModPlugin
+{
     @Override
-    public ResourceLocation getPluginUid() {
+    public ResourceLocation getPluginUid()
+    {
         return new ResourceLocation(Rosia.MOD_ID, "jei_plugin");
     }
 
     @Override
-    public void registerCategories(IRecipeCategoryRegistration registration) {
+    public void registerCategories(IRecipeCategoryRegistration registration)
+    {
         final IGuiHelper gui = registration.getJeiHelpers().getGuiHelper();
 
         registration.addRecipeCategories(new ExtrudingMachineRecipeCategory(gui));
@@ -40,7 +42,8 @@ public class JEIRosiaPlugin implements IModPlugin {
     }
 
     @Override
-    public void registerRecipes(IRecipeRegistration registration) {
+    public void registerRecipes(IRecipeRegistration registration)
+    {
         RecipeManager recipeManager = Minecraft.getInstance().level.getRecipeManager();
 
         List<ExtrudingMachineRecipe> extrudingMachineRecipes = recipeManager.getAllRecipesFor(ExtrudingMachineRecipe.Type.INSTANCE);

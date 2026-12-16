@@ -10,8 +10,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 public class CharcoalKilnScreen extends BlockEntityScreen<CharcoalKilnBlockEntity, CharcoalKilnContainer>
 {
-    public static final ResourceLocation TEXTURE =
-            new ResourceLocation(Rosia.MOD_ID,"textures/gui/charcoal_kiln_gui.png");
+    public static final ResourceLocation TEXTURE = new ResourceLocation(Rosia.MOD_ID, "textures/gui/charcoal_kiln_gui.png");
 
     public CharcoalKilnScreen(CharcoalKilnContainer container, Inventory playerInventory, Component name)
     {

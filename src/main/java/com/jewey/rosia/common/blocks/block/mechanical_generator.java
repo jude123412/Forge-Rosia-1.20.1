@@ -3,6 +3,7 @@ package com.jewey.rosia.common.blocks.block;
 import com.jewey.rosia.common.blocks.entity.ModBlockEntities;
 import com.jewey.rosia.common.blocks.entity.block_entity.MechanicalGeneratorBlockEntity;
 import com.jewey.rosia.common.blocks.entity.block_entity.SteamGeneratorBlockEntity;
+import java.util.List;
 import net.dries007.tfc.common.blocks.ExtendedProperties;
 import net.dries007.tfc.common.blocks.devices.DeviceBlock;
 import net.dries007.tfc.util.Helpers;
@@ -29,28 +30,32 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
-
-public class mechanical_generator extends DeviceBlock {
+public class mechanical_generator extends DeviceBlock
+{
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
+    public BlockState getStateForPlacement(BlockPlaceContext context)
+    {
         return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
     // Voxel Shape
-    private static final VoxelShape SHAPE = Block.box(0,0,0,16,14,16);
+    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 14, 16);
     @Override
-    public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
+    public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext)
+    {
         return SHAPE;
     }
 
     @Override
-    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
-        if (pState.getBlock() != pNewState.getBlock()) {
+    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving)
+    {
+        if (pState.getBlock() != pNewState.getBlock())
+        {
             BlockEntity blockEntity = pLevel.getBlockEntity(pPos);
-            if (blockEntity instanceof SteamGeneratorBlockEntity) {
+            if (blockEntity instanceof SteamGeneratorBlockEntity)
+            {
                 ((SteamGeneratorBlockEntity) blockEntity).drops();
             }
         }
@@ -85,7 +90,8 @@ public class mechanical_generator extends DeviceBlock {
     }
 
     @Override
-    public void appendHoverText(ItemStack pStack, @Nullable BlockGetter pLevel, List<Component> components, TooltipFlag pFlag) {
+    public void appendHoverText(ItemStack pStack, @Nullable BlockGetter pLevel, List<Component> components, TooltipFlag pFlag)
+    {
         components.add(Component.nullToEmpty("Max 1 FE/Tick").copy().withStyle(ChatFormatting.GREEN));
         super.appendHoverText(pStack, pLevel, components, pFlag);
     }

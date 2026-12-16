@@ -18,8 +18,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 public class CoolingBasinScreen extends BlockEntityScreen<CoolingBasinBlockEntity, CoolingBasinContainer>
 {
-    public static final ResourceLocation TEXTURE =
-            new ResourceLocation(Rosia.MOD_ID,"textures/gui/cooling_basin.png");
+    public static final ResourceLocation TEXTURE = new ResourceLocation(Rosia.MOD_ID, "textures/gui/cooling_basin.png");
 
     public CoolingBasinScreen(CoolingBasinContainer container, Inventory playerInventory, Component name)
     {
@@ -29,14 +28,15 @@ public class CoolingBasinScreen extends BlockEntityScreen<CoolingBasinBlockEntit
     }
 
     @Override
-    protected void init() {
+    protected void init()
+    {
         super.init();
     }
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY)
     {
-        //render gui
+        // render gui
         RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         RenderSystem.setShaderTexture(0, TEXTURE);
@@ -44,7 +44,7 @@ public class CoolingBasinScreen extends BlockEntityScreen<CoolingBasinBlockEntit
         int y = (height - imageHeight) / 2;
         graphics.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
 
-        //render fluid
+        // render fluid
         blockEntity.getCapability(Capabilities.FLUID).ifPresent(fluidHandler -> {
             FluidStack fluidStack = fluidHandler.getFluidInTank(0);
             if (!fluidStack.isEmpty())
@@ -64,7 +64,7 @@ public class CoolingBasinScreen extends BlockEntityScreen<CoolingBasinBlockEntit
     {
         super.renderTooltip(graphics, mouseX, mouseY);
 
-        //render fluid tooltip
+        // render fluid tooltip
         if (RenderHelpers.isInside(mouseX, mouseY, leftPos + 12, topPos + 25, 18, 52))
         {
             blockEntity.getCapability(Capabilities.FLUID).ifPresent(fluidHandler -> {

@@ -1,5 +1,7 @@
 package com.jewey.rosia.common.blocks.entity.block_entity;
 
+import static com.jewey.rosia.Rosia.MOD_ID;
+
 import com.jewey.rosia.common.blocks.block.auto_quern;
 import com.jewey.rosia.common.blocks.entity.ModBlockEntities;
 import com.jewey.rosia.common.container.AutoQuernContainer;
@@ -38,23 +40,24 @@ import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import static com.jewey.rosia.Rosia.MOD_ID;
-
-
 public class AutoQuernBlockEntity extends TickableInventoryBlockEntity<ItemStackHandler> implements MenuProvider
 {
     public static final int SLOT_MIN = 0;
     public static final int SLOT_MAX = 2;
-    private final ItemStackHandler itemHandler = new ItemStackHandler(3) {
+    private final ItemStackHandler itemHandler = new ItemStackHandler(3)
+    {
         @Override
-        protected void onContentsChanged(int slot) {
+        protected void onContentsChanged(int slot)
+        {
             setChanged();
         }
         @Override
-        public boolean isItemValid(int slot, @NotNull ItemStack stack) {  //Use for hopper interaction
-            return switch (slot) {
+        public boolean isItemValid(int slot, @NotNull ItemStack stack)
+        { // Use for hopper interaction
+            return switch (slot)
+            {
                 case 0 -> stack.getItem() == ModItems.STEEL_GRINDSTONE.get();
-                case 1 -> stack.getItem() != ModItems.STEEL_GRINDSTONE.get();  //Prevent multiple tools being inserted
+                case 1 -> stack.getItem() != ModItems.STEEL_GRINDSTONE.get(); // Prevent multiple tools being inserted
                 case 2 -> false;
                 default -> super.isItemValid(slot, stack);
             };
@@ -62,23 +65,26 @@ public class AutoQuernBlockEntity extends TickableInventoryBlockEntity<ItemStack
     };
 
     @Override
-    public boolean isItemValid(int slot, @NotNull ItemStack stack) {  //Use for player interaction
-        return switch (slot) {
+    public boolean isItemValid(int slot, @NotNull ItemStack stack)
+    { // Use for player interaction
+        return switch (slot)
+        {
             case 0 -> stack.getItem() == ModItems.STEEL_GRINDSTONE.get();
-            case 1 -> stack.getItem() != ModItems.STEEL_GRINDSTONE.get();  //Prevent multiple tools being inserted
+            case 1 -> stack.getItem() != ModItems.STEEL_GRINDSTONE.get(); // Prevent multiple tools being inserted
             case 2 -> false;
             default -> super.isItemValid(slot, stack);
         };
     }
 
     @Override
-    public @NotNull Component getDisplayName() {
-        return  NAME;
+    public @NotNull Component getDisplayName()
+    {
+        return NAME;
     }
     private static final Component NAME = Component.translatable(MOD_ID + ".block_entity.auto_quern");
 
     public int progress = 0;
-    public int maxProgress= 120;
+    public int maxProgress = 120;
     private float sTick;
 
     private final IntArrayBuilder syncableData;
@@ -86,33 +92,39 @@ public class AutoQuernBlockEntity extends TickableInventoryBlockEntity<ItemStack
     public AutoQuernBlockEntity(BlockPos pos, BlockState state)
     {
         super(ModBlockEntities.AUTO_QUERN_BLOCK_ENTITY.get(), pos, state, defaultInventory(3), NAME);
-        syncableData = new IntArrayBuilder() {
-            public int get(int index) {
-                return switch (index) {
+        syncableData = new IntArrayBuilder()
+        {
+            public int get(int index)
+            {
+                return switch (index)
+                {
                     case 0 -> AutoQuernBlockEntity.this.progress;
                     case 1 -> AutoQuernBlockEntity.this.maxProgress;
                     default -> 0;
                 };
             }
 
-            public void set(int index, int value) {
-                switch (index) {
+            public void set(int index, int value)
+            {
+                switch (index)
+                {
                     case 0 -> AutoQuernBlockEntity.this.progress = value;
                     case 1 -> AutoQuernBlockEntity.this.maxProgress = value;
                 }
             }
 
-            public int getCount() {
+            public int getCount()
+            {
                 return 2;
             }
         };
 
-        sidedInventory
-                .on(new PartialItemHandler(inventory).insert(0, 1).extract(2), Direction.Plane.VERTICAL)
+        sidedInventory.on(new PartialItemHandler(inventory).insert(0, 1).extract(2), Direction.Plane.VERTICAL)
                 .on(new PartialItemHandler(inventory).insert(0, 1).extract(2), Direction.Plane.HORIZONTAL);
     }
 
-    public ContainerData getSyncableData() {
+    public ContainerData getSyncableData()
+    {
         return syncableData;
     }
 
@@ -125,18 +137,23 @@ public class AutoQuernBlockEntity extends TickableInventoryBlockEntity<ItemStack
     }
 
     @Override
-    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if(cap == ForgeCapabilities.ENERGY) {
+    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side)
+    {
+        if (cap == ForgeCapabilities.ENERGY)
+        {
             return lazyEnergyHandler.cast();
         }
         return super.getCapability(cap, side);
     }
 
-    private final ModEnergyStorage ENERGY_STORAGE = new ModEnergyStorage(400, 50) {
+    private final ModEnergyStorage ENERGY_STORAGE = new ModEnergyStorage(400, 50)
+    {
         @Override
-        public void onEnergyChanged() {
+        public void onEnergyChanged()
+        {
             setChanged();
-            if (getLevel() instanceof ServerLevel) {
+            if (getLevel() instanceof ServerLevel)
+            {
                 ModMessages.sendToClients(new EnergySyncS2CPacket(this.energy, getBlockPos()));
             }
         }
@@ -145,105 +162,122 @@ public class AutoQuernBlockEntity extends TickableInventoryBlockEntity<ItemStack
 
     private LazyOptional<IEnergyStorage> lazyEnergyHandler = LazyOptional.empty();
 
-
-    public IEnergyStorage getEnergyStorage() {
+    public IEnergyStorage getEnergyStorage()
+    {
         return ENERGY_STORAGE;
     }
 
-    public void setEnergyLevel(int energy) {
+    public void setEnergyLevel(int energy)
+    {
         this.ENERGY_STORAGE.setEnergy(energy);
     }
 
-
-
     @Override
-    public void onLoadAdditional() {
+    public void onLoadAdditional()
+    {
         super.onLoadAdditional();
         lazyEnergyHandler = LazyOptional.of(() -> ENERGY_STORAGE);
     }
 
     @Override
-    public void invalidateCaps()  {
+    public void invalidateCaps()
+    {
         super.invalidateCaps();
         lazyEnergyHandler.invalidate();
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag) {
+    public void saveAdditional(CompoundTag tag)
+    {
         tag.putInt("auto_quern.progress", progress);
         tag.putInt("energy", ENERGY_STORAGE.getEnergyStored());
         super.saveAdditional(tag);
     }
 
     @Override
-    public void loadAdditional(CompoundTag nbt) {
+    public void loadAdditional(CompoundTag nbt)
+    {
         progress = nbt.getInt("auto_quern.progress");
         ENERGY_STORAGE.setEnergy(nbt.getInt("energy"));
         super.loadAdditional(nbt);
     }
 
-    public void drops() {
+    public void drops()
+    {
         SimpleContainer inventory = new SimpleContainer(itemHandler.getSlots());
-        for (int i = 0; i < itemHandler.getSlots(); i++) {
+        for (int i = 0; i < itemHandler.getSlots(); i++)
+        {
             inventory.setItem(i, itemHandler.getStackInSlot(i));
         }
 
         Containers.dropContents(this.level, this.worldPosition, inventory);
     }
 
-    public static void serverTick(Level pLevel, BlockPos pPos, BlockState pState, AutoQuernBlockEntity pBlockEntity) {
-        if(pBlockEntity.sTick > 0) { pBlockEntity.sTick -= 1; }
-        if(hasRecipe(pBlockEntity) && hasEnoughEnergy(pBlockEntity)) {
+    public static void serverTick(Level pLevel, BlockPos pPos, BlockState pState, AutoQuernBlockEntity pBlockEntity)
+    {
+        if (pBlockEntity.sTick > 0)
+        {
+            pBlockEntity.sTick -= 1;
+        }
+        if (hasRecipe(pBlockEntity) && hasEnoughEnergy(pBlockEntity))
+        {
             pBlockEntity.progress++;
             pLevel.setBlock(pPos, pState.setValue(auto_quern.ON, true), 3);
             setChanged(pLevel, pPos, pState);
-            if(pBlockEntity.progress > pBlockEntity.maxProgress) {
+            if (pBlockEntity.progress > pBlockEntity.maxProgress)
+            {
                 pBlockEntity.craftItem(pBlockEntity);
                 extractEnergy(pBlockEntity);
                 pBlockEntity.resetSTick();
             }
             // to prevent sound spamming
-            if(pBlockEntity.progress == 15 && pBlockEntity.sTick == 0) {
-                pLevel.playSound(null, pPos, TFCSounds.QUERN_DRAG.get(),
-                        SoundSource.BLOCKS, 1, 1 + ((pLevel.random.nextFloat() - pLevel.random.nextFloat()) / 16));
+            if (pBlockEntity.progress == 15 && pBlockEntity.sTick == 0)
+            {
+                pLevel.playSound(null, pPos, TFCSounds.QUERN_DRAG.get(), SoundSource.BLOCKS, 1,
+                        1 + ((pLevel.random.nextFloat() - pLevel.random.nextFloat()) / 16));
                 pBlockEntity.sTick += 85;
             }
-        } else {
+        } else
+        {
             pBlockEntity.resetProgress();
             setChanged(pLevel, pPos, pState);
             pLevel.setBlock(pPos, pState.setValue(auto_quern.ON, false), 3);
         }
     }
 
-    private static void extractEnergy(AutoQuernBlockEntity pBlockEntity) {
+    private static void extractEnergy(AutoQuernBlockEntity pBlockEntity)
+    {
         pBlockEntity.ENERGY_STORAGE.extractEnergy(ENERGY_REQ, false);
     }
 
-    private static boolean hasEnoughEnergy(AutoQuernBlockEntity pBlockEntity) {
+    private static boolean hasEnoughEnergy(AutoQuernBlockEntity pBlockEntity)
+    {
         return pBlockEntity.ENERGY_STORAGE.getEnergyStored() >= ENERGY_REQ;
     }
 
-    private static boolean hasRecipe(AutoQuernBlockEntity entity) {
+    private static boolean hasRecipe(AutoQuernBlockEntity entity)
+    {
         Level level = entity.level;
         final ItemStack inputStack = entity.inventory.getStackInSlot(1);
         final ItemStackInventory wrapper = new ItemStackInventory(inputStack);
         final QuernRecipe recipe = QuernRecipe.getRecipe(level, wrapper);
         ItemStackHandler inventory = entity.inventory;
 
-        if(recipe != null){
+        if (recipe != null)
+        {
             return recipe.matches(wrapper, level) && canInsertAmountIntoOutputSlot(inventory, recipe.getResult().stack().get().getCount())
-                    && canInsertItemIntoOutputSlot(inventory, recipe.getResult().stack().get())
-                    && hasToolsInToolSlot(entity);
+                    && canInsertItemIntoOutputSlot(inventory, recipe.getResult().stack().get()) && hasToolsInToolSlot(entity);
         }
         return false;
     }
 
-
-    private static boolean hasToolsInToolSlot(AutoQuernBlockEntity entity) {
+    private static boolean hasToolsInToolSlot(AutoQuernBlockEntity entity)
+    {
         return entity.inventory.getStackInSlot(0).getItem() == ModItems.STEEL_GRINDSTONE.get();
     }
 
-    private void craftItem(AutoQuernBlockEntity entity) {
+    private void craftItem(AutoQuernBlockEntity entity)
+    {
         Level level = entity.level;
         assert level != null;
         final ItemStack inputStack = inventory.getStackInSlot(1);
@@ -257,8 +291,9 @@ public class AutoQuernBlockEntity extends TickableInventoryBlockEntity<ItemStack
                 ItemStack outputStack = recipe.assemble(wrapper, level.registryAccess());
                 outputStack.setCount(entity.inventory.getStackInSlot(2).getCount() + recipe.getResult().stack().get().getCount());
                 entity.inventory.setStackInSlot(2, outputStack);
-                if(inventory.getStackInSlot(0).hurt(1, RandomSource.create(), null)) {
-                    inventory.extractItem(0,1, false);
+                if (inventory.getStackInSlot(0).hurt(1, RandomSource.create(), null))
+                {
+                    inventory.extractItem(0, 1, false);
                 }
 
                 // Shrink the input stack after the recipe is done assembling
@@ -269,23 +304,28 @@ public class AutoQuernBlockEntity extends TickableInventoryBlockEntity<ItemStack
         }
     }
 
-    private void resetProgress() {
+    private void resetProgress()
+    {
         this.progress = 0;
     }
-    private void resetSTick() {
+    private void resetSTick()
+    {
         this.sTick = 0;
     }
 
-    private static boolean canInsertItemIntoOutputSlot(ItemStackHandler inventory, ItemStack output) {
+    private static boolean canInsertItemIntoOutputSlot(ItemStackHandler inventory, ItemStack output)
+    {
         return inventory.getStackInSlot(2).getItem() == output.getItem() || inventory.getStackInSlot(2).isEmpty();
     }
 
-    private static boolean canInsertAmountIntoOutputSlot(ItemStackHandler inventory, int output) {
-        return inventory.getStackInSlot(2).getMaxStackSize() >= inventory.getStackInSlot(2).getCount() + output; //Stack overflow/loss
+    private static boolean canInsertAmountIntoOutputSlot(ItemStackHandler inventory, int output)
+    {
+        return inventory.getStackInSlot(2).getMaxStackSize() >= inventory.getStackInSlot(2).getCount() + output; // Stack overflow/loss
     }
 
     @Override
-    public void clearContent() {
+    public void clearContent()
+    {
 
     }
 }

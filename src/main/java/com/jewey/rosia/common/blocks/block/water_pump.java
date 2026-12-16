@@ -2,6 +2,7 @@ package com.jewey.rosia.common.blocks.block;
 
 import com.jewey.rosia.common.blocks.entity.ModBlockEntities;
 import com.jewey.rosia.common.blocks.entity.block_entity.WaterPumpBlockEntity;
+import java.util.List;
 import net.dries007.tfc.common.blocks.ExtendedProperties;
 import net.dries007.tfc.common.blocks.devices.DeviceBlock;
 import net.dries007.tfc.common.fluids.FluidHelpers;
@@ -35,23 +36,24 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
-
-public class water_pump extends DeviceBlock implements SimpleWaterloggedBlock {
+public class water_pump extends DeviceBlock implements SimpleWaterloggedBlock
+{
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
 
     // Voxel Shape
-    private static final VoxelShape SHAPE = Block.box(0,0,0,16,14,16);
+    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 14, 16);
     @Override
-    public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
+    public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext)
+    {
         return SHAPE;
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
-        if(context.getLevel().isWaterAt(context.getClickedPos())){
-            return this.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true)
-                    .setValue(FACING, context.getHorizontalDirection().getOpposite());
+    public BlockState getStateForPlacement(BlockPlaceContext context)
+    {
+        if (context.getLevel().isWaterAt(context.getClickedPos()))
+        {
+            return this.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true).setValue(FACING, context.getHorizontalDirection().getOpposite());
         }
         return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
@@ -61,8 +63,10 @@ public class water_pump extends DeviceBlock implements SimpleWaterloggedBlock {
         registerDefaultState(getStateDefinition().any().setValue(BlockStateProperties.WATERLOGGED, false));
     }
     @Override
-    public BlockState updateShape(BlockState stateIn, Direction facing, BlockState facingState, LevelAccessor worldIn, BlockPos currentPos, BlockPos facingPos) {
-        if (stateIn.getValue(BlockStateProperties.WATERLOGGED)) {
+    public BlockState updateShape(BlockState stateIn, Direction facing, BlockState facingState, LevelAccessor worldIn, BlockPos currentPos, BlockPos facingPos)
+    {
+        if (stateIn.getValue(BlockStateProperties.WATERLOGGED))
+        {
             worldIn.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(worldIn));
         }
         return super.updateShape(stateIn, facing, facingState, worldIn, currentPos, facingPos);
@@ -74,15 +78,19 @@ public class water_pump extends DeviceBlock implements SimpleWaterloggedBlock {
         builder.add(BlockStateProperties.WATERLOGGED);
     }
     @Override
-    public FluidState getFluidState(BlockState state) {
+    public FluidState getFluidState(BlockState state)
+    {
         return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override
-    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving) {
-        if (pState.getBlock() != pNewState.getBlock()) {
+    public void onRemove(BlockState pState, Level pLevel, BlockPos pPos, BlockState pNewState, boolean pIsMoving)
+    {
+        if (pState.getBlock() != pNewState.getBlock())
+        {
             BlockEntity blockEntity = pLevel.getBlockEntity(pPos);
-            if (blockEntity instanceof WaterPumpBlockEntity) {
+            if (blockEntity instanceof WaterPumpBlockEntity)
+            {
                 ((WaterPumpBlockEntity) blockEntity).drops();
             }
         }
@@ -96,7 +104,7 @@ public class water_pump extends DeviceBlock implements SimpleWaterloggedBlock {
         WaterPumpBlockEntity forge = level.getBlockEntity(pos, ModBlockEntities.WATER_PUMP_BLOCK_ENTITY.get()).orElse(null);
         if (forge != null)
         {
-            //Bucket/fluid-inventory interaction i.e. place fluid from hand into device
+            // Bucket/fluid-inventory interaction i.e. place fluid from hand into device
             final ItemStack stack = player.getItemInHand(hand);
             if (FluidHelpers.transferBetweenBlockEntityAndItem(stack, forge, player, hand))
             {
@@ -113,14 +121,16 @@ public class water_pump extends DeviceBlock implements SimpleWaterloggedBlock {
     }
 
     @Override
-    public void appendHoverText(ItemStack pStack, @Nullable BlockGetter pLevel, List<Component> components, TooltipFlag pFlag) {
+    public void appendHoverText(ItemStack pStack, @Nullable BlockGetter pLevel, List<Component> components, TooltipFlag pFlag)
+    {
         components.add(Component.nullToEmpty("30 mB/Tick").copy().withStyle(ChatFormatting.BLUE));
         super.appendHoverText(pStack, pLevel, components, pFlag);
     }
 
     @Nullable
     @Override
-    public BlockEntity newBlockEntity(BlockPos pPos, BlockState pState) {
+    public BlockEntity newBlockEntity(BlockPos pPos, BlockState pState)
+    {
         return new WaterPumpBlockEntity(pPos, pState);
     }
 }

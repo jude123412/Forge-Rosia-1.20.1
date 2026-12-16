@@ -15,7 +15,6 @@ public class WaterPumpContainer extends BlockEntityContainer<WaterPumpBlockEntit
     public final WaterPumpBlockEntity blockEntity;
     private FluidStack fluidStack;
 
-
     public static WaterPumpContainer create(WaterPumpBlockEntity pump, Inventory playerInventory, int windowId)
     {
         return new WaterPumpContainer(pump, windowId).init(playerInventory, 20);
@@ -44,17 +43,19 @@ public class WaterPumpContainer extends BlockEntityContainer<WaterPumpBlockEntit
     protected boolean moveStack(ItemStack stack, int slotIndex)
     {
         return switch (typeOf(slotIndex))
-                {
-                    case MAIN_INVENTORY, HOTBAR -> !moveItemStackTo(stack, WaterPumpBlockEntity.SLOT_FLUID_CONTAINER_IN,
-                            WaterPumpBlockEntity.SLOT_FLUID_CONTAINER_IN + 1, false);
-                    case CONTAINER -> !moveItemStackTo(stack, containerSlots, slots.size(), false);
-                };
+        {
+            case MAIN_INVENTORY, HOTBAR ->
+                !moveItemStackTo(stack, WaterPumpBlockEntity.SLOT_FLUID_CONTAINER_IN, WaterPumpBlockEntity.SLOT_FLUID_CONTAINER_IN + 1, false);
+            case CONTAINER -> !moveItemStackTo(stack, containerSlots, slots.size(), false);
+        };
     }
 
-    public void setFluid(FluidStack fluidStack) {
+    public void setFluid(FluidStack fluidStack)
+    {
         this.fluidStack = fluidStack;
     }
-    public FluidStack getFluidStack() {
+    public FluidStack getFluidStack()
+    {
         return fluidStack;
     }
 
@@ -66,11 +67,22 @@ public class WaterPumpContainer extends BlockEntityContainer<WaterPumpBlockEntit
         {
             final ItemStack stack = slot.getItem(); // The item in the current slot
             final ItemStack original = stack.copy(); // The original amount in the slot
-            if (moveStack(stack, index)) {return ItemStack.EMPTY;}
-            if (stack.getCount() == original.getCount()) {return ItemStack.EMPTY;}
+            if (moveStack(stack, index))
+            {
+                return ItemStack.EMPTY;
+            }
+            if (stack.getCount() == original.getCount())
+            {
+                return ItemStack.EMPTY;
+            }
             // Handle updates
-            if (stack.isEmpty()) {slot.set(ItemStack.EMPTY);}
-            else {slot.setChanged();}
+            if (stack.isEmpty())
+            {
+                slot.set(ItemStack.EMPTY);
+            } else
+            {
+                slot.setChanged();
+            }
             slot.onTake(player, stack);
             return original;
         }
@@ -78,7 +90,8 @@ public class WaterPumpContainer extends BlockEntityContainer<WaterPumpBlockEntit
     }
 
     @Override
-    public boolean stillValid(Player pPlayer) {
+    public boolean stillValid(Player pPlayer)
+    {
         return true;
     }
 }

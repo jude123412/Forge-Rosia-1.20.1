@@ -11,7 +11,6 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-
 public class LocomotiveContainer extends net.dries007.tfc.common.container.Container
 {
     private final Container container;
@@ -22,12 +21,12 @@ public class LocomotiveContainer extends net.dries007.tfc.common.container.Conta
 
     public static LocomotiveContainer createMenu(int windowId, Inventory inv, FriendlyByteBuf data)
     {
-       return new LocomotiveContainer(ModContainerTypes.LOCOMOTIVE.get(), windowId, inv, 1);
+        return new LocomotiveContainer(ModContainerTypes.LOCOMOTIVE.get(), windowId, inv, 1);
     }
 
     public static LocomotiveContainer createMenu(int windowId, Inventory inv, Container container)
     {
-       return new LocomotiveContainer(ModContainerTypes.LOCOMOTIVE.get(), windowId, inv, container, 1);
+        return new LocomotiveContainer(ModContainerTypes.LOCOMOTIVE.get(), windowId, inv, container, 1);
     }
 
     public LocomotiveContainer(MenuType<?> type, int windowId, Inventory inv, Container container, int rows)
@@ -49,9 +48,9 @@ public class LocomotiveContainer extends net.dries007.tfc.common.container.Conta
         addSlot(new InvSlot(container, 8, 152, 48));
 
         // Fuel Slots
-        addSlot(new FuelSlot(container, 9, 80, 25)); //Center
-        addSlot(new FuelSlot(container, 10, 62, 22)); //Left
-        addSlot(new FuelSlot(container, 11, 98, 22)); //Right
+        addSlot(new FuelSlot(container, 9, 80, 25)); // Center
+        addSlot(new FuelSlot(container, 10, 62, 22)); // Left
+        addSlot(new FuelSlot(container, 11, 98, 22)); // Right
 
         // Inv & Hotbar
         final int yOffset = -19;
@@ -104,19 +103,21 @@ public class LocomotiveContainer extends net.dries007.tfc.common.container.Conta
     }
 
     @Override
-    protected boolean moveStack(ItemStack stack, int slotIndex) {
+    protected boolean moveStack(ItemStack stack, int slotIndex)
+    {
         boolean var10000;
-        switch (this.typeOf(slotIndex)) {
-            case CONTAINER:
+        switch (this.typeOf(slotIndex))
+        {
+            case CONTAINER :
                 var10000 = true;
                 break;
-            case HOTBAR:
+            case HOTBAR :
                 var10000 = !moveItemStackTo(stack, 0, 12 + 27, false);
                 break;
-            case MAIN_INVENTORY:
+            case MAIN_INVENTORY :
                 var10000 = !moveItemStackTo(stack, 12 + 27, 12 + 36, false);
                 break;
-            default:
+            default :
                 throw new IncompatibleClassChangeError();
         }
 
@@ -124,7 +125,8 @@ public class LocomotiveContainer extends net.dries007.tfc.common.container.Conta
     }
 
     @Override
-    public boolean stillValid(Player pPlayer) {
+    public boolean stillValid(Player pPlayer)
+    {
         return this.container.stillValid(pPlayer);
     }
 }

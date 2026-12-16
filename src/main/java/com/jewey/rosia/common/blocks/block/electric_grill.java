@@ -4,6 +4,7 @@ import com.jewey.rosia.common.blocks.MultiblockDevice;
 import com.jewey.rosia.common.blocks.entity.ModBlockEntities;
 import com.jewey.rosia.common.blocks.entity.block_entity.ElectricGrillBlockEntity;
 import com.jewey.rosia.common.items.DoubleWideBlockItem;
+import java.util.function.Supplier;
 import net.dries007.tfc.common.blocks.ExtendedProperties;
 import net.dries007.tfc.util.Helpers;
 import net.minecraft.core.BlockPos;
@@ -12,13 +13,11 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -28,9 +27,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-import java.util.Random;
-import java.util.function.Supplier;
-
 public class electric_grill extends MultiblockDevice
 {
     public electric_grill(ExtendedProperties properties)
@@ -38,20 +34,23 @@ public class electric_grill extends MultiblockDevice
         super(properties, InventoryRemoveBehavior.DROP);
     }
 
-    public Supplier<BlockItem> blockItemSupplier(CreativeModeTab group) {
+    public Supplier<BlockItem> blockItemSupplier(CreativeModeTab group)
+    {
         return () -> new DoubleWideBlockItem(this, new Item.Properties());
     }
 
     // Voxel Shape
-    private static final VoxelShape SHAPE = Block.box(0,0,0,16,14,16);
+    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 14, 16);
 
     @Override
-    public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext) {
+    public VoxelShape getShape(BlockState pState, BlockGetter pLevel, BlockPos pPos, CollisionContext pContext)
+    {
         return SHAPE;
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state)
+    {
         ElectricGrillBlockEntity grill = ModBlockEntities.ELECTRIC_GRILL_BLOCK_ENTITY.get().create(pos, state);
         assert grill != null;
         grill.isDummy = state.getValue(DUMMY);
@@ -61,7 +60,8 @@ public class electric_grill extends MultiblockDevice
     @Override
     public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource rand)
     {
-        if (!state.getValue(ON)) return;
+        if (!state.getValue(ON))
+            return;
         double x = pos.getX() + 0.5D;
         double y = pos.getY() + 0.875D;
         double z = pos.getZ() + 0.5D;
@@ -79,7 +79,8 @@ public class electric_grill extends MultiblockDevice
     @Override
     public void stepOn(Level world, BlockPos pos, BlockState state, Entity entity)
     {
-        if (!entity.fireImmune() && entity instanceof LivingEntity && !EnchantmentHelper.hasFrostWalker((LivingEntity) entity) && world.getBlockState(pos).getValue(ON))
+        if (!entity.fireImmune() && entity instanceof LivingEntity && !EnchantmentHelper.hasFrostWalker((LivingEntity) entity)
+                && world.getBlockState(pos).getValue(ON))
         {
             entity.hurt(entity.damageSources().hotFloor(), 1.0F);
         }
@@ -87,7 +88,8 @@ public class electric_grill extends MultiblockDevice
     }
 
     @Override
-    public Direction getDummyOffsetDir(BlockState state) {
+    public Direction getDummyOffsetDir(BlockState state)
+    {
         Direction facing = state.getValue(FACING);
         return facing.getClockWise();
     }

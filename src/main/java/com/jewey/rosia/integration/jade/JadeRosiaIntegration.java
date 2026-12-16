@@ -1,13 +1,14 @@
 package com.jewey.rosia.integration.jade;
 
-import net.minecraft.resources.ResourceLocation;
-import snownee.jade.api.*;
 import net.dries007.tfc.compat.jade.common.BlockEntityTooltip;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
+import snownee.jade.api.*;
 import snownee.jade.api.config.IPluginConfig;
 
 @WailaPlugin
-public class JadeRosiaIntegration implements IWailaPlugin {
+public class JadeRosiaIntegration implements IWailaPlugin
+{
 
     @Override
     public void registerClient(IWailaClientRegistration registry)
@@ -17,7 +18,8 @@ public class JadeRosiaIntegration implements IWailaPlugin {
 
     private void register(IWailaClientRegistration registry, ResourceLocation name, BlockEntityTooltip blockEntityTooltip, Class<? extends Block> block)
     {
-        registry.registerBlockComponent(new IBlockComponentProvider() {
+        registry.registerBlockComponent(new IBlockComponentProvider()
+        {
             @Override
             public void appendTooltip(ITooltip tooltip, BlockAccessor access, IPluginConfig config)
             {

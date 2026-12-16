@@ -12,7 +12,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 
-public class ForgeEventHandler {
+public class ForgeEventHandler
+{
     public static void init()
     {
         final IEventBus bus = MinecraftForge.EVENT_BUS;
@@ -34,8 +35,7 @@ public class ForgeEventHandler {
             {
                 event.setCanceled(true);
             }
-        }
-        else if (block == ModBlocks.FIRE_BOX.get() && event.isStrong())
+        } else if (block == ModBlocks.FIRE_BOX.get() && event.isStrong())
         {
             final BlockEntity entity = level.getBlockEntity(pos);
             if (entity instanceof FireBoxBlockEntity firebox && firebox.light(state, firebox))

@@ -3,6 +3,7 @@ package com.jewey.rosia.screen.button.lava_basin;
 import com.jewey.rosia.common.blocks.entity.block_entity.LavaBasinBlockEntity;
 import com.jewey.rosia.screen.LavaBasinScreen;
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.Objects;
 import net.dries007.tfc.client.RenderHelpers;
 import net.dries007.tfc.network.PacketHandler;
 import net.dries007.tfc.network.ScreenButtonPacket;
@@ -13,10 +14,8 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.network.PacketDistributor;
 
-import java.util.Objects;
-
-
-public class LavaBasinSlag extends Button {
+public class LavaBasinSlag extends Button
+{
     private final LavaBasinBlockEntity entity;
 
     public LavaBasinSlag(LavaBasinBlockEntity entity, int guiLeft, int guiTop)

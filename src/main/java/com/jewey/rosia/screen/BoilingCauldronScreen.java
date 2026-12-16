@@ -15,14 +15,12 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraftforge.fluids.FluidStack;
 
 public class BoilingCauldronScreen extends BlockEntityScreen<BoilingCauldronBlockEntity, BoilingCauldronContainer>
 {
-    public static final ResourceLocation TEXTURE =
-            new ResourceLocation(Rosia.MOD_ID,"textures/gui/boiling_cauldron.png");
+    public static final ResourceLocation TEXTURE = new ResourceLocation(Rosia.MOD_ID, "textures/gui/boiling_cauldron.png");
 
     public BoilingCauldronScreen(BoilingCauldronContainer container, Inventory playerInventory, Component name)
     {
@@ -32,14 +30,15 @@ public class BoilingCauldronScreen extends BlockEntityScreen<BoilingCauldronBloc
     }
 
     @Override
-    protected void init() {
+    protected void init()
+    {
         super.init();
     }
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTicks, int mouseX, int mouseY)
     {
-        //render gui
+        // render gui
         RenderSystem.setShader(GameRenderer::getPositionColorTexShader);
         RenderSystem.setShaderColor(1F, 1F, 1F, 1F);
         RenderSystem.setShaderTexture(0, TEXTURE);
@@ -47,14 +46,14 @@ public class BoilingCauldronScreen extends BlockEntityScreen<BoilingCauldronBloc
         int y = (height - imageHeight) / 2;
         graphics.blit(TEXTURE, x, y, 0, 0, imageWidth, imageHeight);
 
-        //render temp indicator
+        // render temp indicator
         int temp = (int) (51 * blockEntity.getTemperature() / Heat.maxVisibleTemperature());
         if (temp > 0)
         {
             graphics.blit(TEXTURE, leftPos + 8, topPos + 76 - Math.min(51, temp), 176, 0, 15, 5);
         }
 
-        //render fluid
+        // render fluid
         blockEntity.getCapability(Capabilities.FLUID).ifPresent(fluidHandler -> {
             FluidStack fluidStack = fluidHandler.getFluidInTank(0);
             if (!fluidStack.isEmpty())
@@ -74,7 +73,7 @@ public class BoilingCauldronScreen extends BlockEntityScreen<BoilingCauldronBloc
     {
         super.renderTooltip(graphics, mouseX, mouseY);
 
-        //render temp tooltip
+        // render temp tooltip
         if (RenderHelpers.isInside(mouseX, mouseY, leftPos + 8, topPos + 25, 15, 52))
         {
             final var text = TFCConfig.CLIENT.heatTooltipStyle.get().formatColored(blockEntity.getTemperature());
@@ -84,7 +83,7 @@ public class BoilingCauldronScreen extends BlockEntityScreen<BoilingCauldronBloc
             }
         }
 
-        //render fluid tooltip
+        // render fluid tooltip
         if (RenderHelpers.isInside(mouseX, mouseY, leftPos + 67, topPos + 25, 18, 52))
         {
             blockEntity.getCapability(Capabilities.FLUID).ifPresent(fluidHandler -> {
@@ -98,9 +97,11 @@ public class BoilingCauldronScreen extends BlockEntityScreen<BoilingCauldronBloc
     }
 
     @Override
-    protected void renderLabels(GuiGraphics graphics, int pMouseX, int pMouseY) {
-        //Boiling indicator
-        if (blockEntity.getProgress() > 0) {
+    protected void renderLabels(GuiGraphics graphics, int pMouseX, int pMouseY)
+    {
+        // Boiling indicator
+        if (blockEntity.getProgress() > 0)
+        {
             graphics.drawString(font, "Boiling!", 97, 78, 0x404040, false);
         }
     }
