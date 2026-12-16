@@ -3,9 +3,6 @@ package com.jewey.rosia.screen;
 import com.jewey.rosia.Rosia;
 import com.jewey.rosia.common.blocks.entity.block_entity.ManaForgeBlockEntity;
 import com.jewey.rosia.common.container.ManaForgeContainer;
-import com.jewey.rosia.screen.button.electric_forge.ElectricForgeButtonOff;
-import com.jewey.rosia.screen.button.electric_forge.ElectricForgeDownButton;
-import com.jewey.rosia.screen.button.electric_forge.ElectricForgeUpButton;
 import com.jewey.rosia.screen.button.mana_forge.ManaForgeButtonOff;
 import com.jewey.rosia.screen.button.mana_forge.ManaForgeDownButton;
 import com.jewey.rosia.screen.button.mana_forge.ManaForgeUpButton;
@@ -19,7 +16,6 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraftforge.energy.IEnergyStorage;
 
 public class ManaForgeScreen extends BlockEntityScreen<ManaForgeBlockEntity, ManaForgeContainer>
 {

@@ -59,7 +59,7 @@ public class ModBlockEntities
             ElectricForgeBlockEntity::new, ModBlocks.ELECTRIC_FORGE);
 
     public static final RegistryObject<BlockEntityType<ManaForgeBlockEntity>> MANA_FORGE_BLOCK_ENTITY = register("mana_forge_block_entity",
-            ManaForgeBlockEntity::new, ModBlocks.ELECTRIC_FORGE);
+            ManaForgeBlockEntity::new, ModBlocks.MANA_FORGE);
 
     public static final RegistryObject<BlockEntityType<ElectricGrillBlockEntity>> ELECTRIC_GRILL_BLOCK_ENTITY = register("electric_grill_block_entity",
             ElectricGrillBlockEntity::new, ModBlocks.ELECTRIC_GRILL);

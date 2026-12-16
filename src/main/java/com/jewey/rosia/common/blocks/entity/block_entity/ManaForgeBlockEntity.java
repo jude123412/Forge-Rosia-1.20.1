@@ -66,15 +66,7 @@ public class ManaForgeBlockEntity extends TickableInventoryBlockEntity<ItemStack
     private float burnTemperature; // Temperature provided from the current item of fuel
     private long lastPlayerTick; // Last player tick this forge was ticked (for purposes of catching up)
     private boolean needsRecipeUpdate; // Set to indicate on tick, the cached recipes need to be re-updated
-    private final LazyOptional<ManaReceiver> manaReceiverCap = LazyOptional.of(() -> this);
-
-    @Override
-    public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if (cap == BotaniaForgeCapabilities.MANA_RECEIVER) {
-            return manaReceiverCap.cast();
-        }
-        return super.getCapability(cap, side);
-    }
+    private LazyOptional<ManaReceiver> manaReceiverCap = LazyOptional.of(() -> this);
 
     private final ItemStackHandler itemHandler = new ItemStackHandler(6)
     {
@@ -100,7 +92,8 @@ public class ManaForgeBlockEntity extends TickableInventoryBlockEntity<ItemStack
         burnTemperature = 0;
         lastPlayerTick = Integer.MIN_VALUE;
         syncableData = new IntArrayBuilder().add(() -> (int) temperature, value -> temperature = value)
-                                            .add(() -> this.MANA, value -> this.MANA = value);
+                .add(() -> (int) burnTemperature, value -> burnTemperature = value)
+                .add(() -> this.MANA, value -> this.MANA = value);
 
         Arrays.fill(cachedRecipes, null);
 
@@ -181,6 +174,7 @@ public class ManaForgeBlockEntity extends TickableInventoryBlockEntity<ItemStack
             int energyUse = Mth.clamp((int) ((forge.temperature / 1550) * 4), 1, 4);
             forge.MANA = forge.MANA - energyUse;
 
+            forge.onManaChanged();
             forge.markForSync();
         }
 
@@ -189,10 +183,6 @@ public class ManaForgeBlockEntity extends TickableInventoryBlockEntity<ItemStack
         {
             forge.burnTemperature = 0;
             forge.markForSync();
-        }
-
-        if (forge.getCurrentMana() < forge.getMaxMana()) {
-            forge.receiveMana(forge.getMaxMana() - forge.getCurrentMana());
         }
     }
 
@@ -235,6 +225,20 @@ public class ManaForgeBlockEntity extends TickableInventoryBlockEntity<ItemStack
         }
     }
 
+    public void setManaLevel(int mana)
+    {
+        this.MANA = mana;
+    }
+
+    private void onManaChanged()
+    {
+        setChanged();
+        if (level != null && !level.isClientSide)
+        {
+            ModMessages.sendToClients(new EnergySyncS2CPacket(this.MANA, getBlockPos()));
+        }
+    }
+
     public int getMaxMana() {
         return 1000;
     }
@@ -267,6 +271,7 @@ public class ManaForgeBlockEntity extends TickableInventoryBlockEntity<ItemStack
     public void receiveMana(int mana)
     {
         this.MANA = Math.min(this.MANA + mana, this.getMaxMana());
+        onManaChanged();
     }
 
     @Override
@@ -312,6 +317,29 @@ public class ManaForgeBlockEntity extends TickableInventoryBlockEntity<ItemStack
     {
         ModMessages.sendToClients(new EnergySyncS2CPacket(this.getCurrentMana(), getBlockPos()));
         return ManaForgeContainer.create(this, playerInv, windowID);
+    }
+
+    @Override
+    public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
+        if (cap == BotaniaForgeCapabilities.MANA_RECEIVER) {
+            return manaReceiverCap.cast();
+        }
+        return super.getCapability(cap, side);
+    }
+
+    @Override
+    public void onLoadAdditional()
+    {
+        super.onLoadAdditional();
+        manaReceiverCap = LazyOptional.of(() -> this);
+    }
+
+    // 3. Invalidate it when the BlockEntity unloads
+    @Override
+    public void invalidateCaps()
+    {
+        super.invalidateCaps();
+        manaReceiverCap.invalidate();
     }
 
     @Override
