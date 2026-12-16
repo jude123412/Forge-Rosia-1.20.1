@@ -293,6 +293,10 @@ public class ElectricForgeBlockEntity extends TickableInventoryBlockEntity<ItemS
     public void onLoadAdditional()
     {
         lazyEnergyHandler = LazyOptional.of(() -> ENERGY_STORAGE);
+        if (level != null && !level.isClientSide)
+        {
+            updateCachedRecipes();
+        }
     }
 
     @Override

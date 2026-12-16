@@ -331,6 +331,10 @@ public class ManaForgeBlockEntity extends TickableInventoryBlockEntity<ItemStack
     public void onLoadAdditional()
     {
         manaReceiverCap = LazyOptional.of(() -> this);
+        if (level != null && !level.isClientSide)
+        {
+            updateCachedRecipes();
+        }
     }
 
     // 3. Invalidate it when the BlockEntity unloads
