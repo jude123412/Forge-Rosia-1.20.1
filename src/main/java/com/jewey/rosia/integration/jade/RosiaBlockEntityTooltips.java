@@ -19,6 +19,7 @@ public class RosiaBlockEntityTooltips
         callback.register("fire_box", FIRE_BOX, fire_box.class);
         callback.register("steam_generator", STEAM_GENERATOR, steam_generator.class);
         callback.register("electric_forge", ELECTRIC_FORGE, electric_forge.class);
+        callback.register("mana_forge", MANA_FORGE, mana_forge.class);
         callback.register("boiling_cauldron", BOILING_CAULDRON, boiling_cauldron.class);
         callback.register("lava_basin", LAVA_BASIN, lava_basin.class);
     }
@@ -50,6 +51,12 @@ public class RosiaBlockEntityTooltips
     };
     public static final BlockEntityTooltip ELECTRIC_FORGE = (level, state, pos, entity, tooltip) -> {
         if (entity instanceof ElectricForgeBlockEntity forge)
+        {
+            heat(tooltip, forge.getTemperature());
+        }
+    };
+    public static final BlockEntityTooltip MANA_FORGE = (level, state, pos, entity, tooltip) -> {
+        if (entity instanceof ManaForgeBlockEntity forge)
         {
             heat(tooltip, forge.getTemperature());
         }

@@ -133,6 +133,7 @@
   "block.rosia.extruding_machine": "Extruding Machine",
   "block.rosia.rolling_machine": "Rolling Machine",
   "block.rosia.electric_forge": "Electric Forge",
+  "block.rosia.mana_forge": "Mana Forge",
   "block.rosia.electric_grill": "Electric Grill",
   "block.rosia.fridge": "Fridge",
   "block.rosia.electric_lantern": "Electric Lantern",
@@ -160,6 +161,7 @@
   "rosia.block_entity.extruding_machine": "Extruding Machine",
   "rosia.block_entity.rolling_machine": "Rolling Machine",
   "rosia.block_entity.electric_forge": "Electric Forge",
+  "rosia.block_entity.mana_forge": "Mana Forge",
   "rosia.block_entity.electric_grill": "Electric Grill",
   "rosia.block_entity.fridge": "Fridge",
   "rosia.block_entity.charcoal_kiln": "Charcoal Kiln",
@@ -193,6 +195,7 @@
 
   "creativetab.rosia_tab": "Rosia",
   "config.jade.plugin_tfc.electric_forge": "Electric Forge",
+  "config.jade.plugin_tfc.mana_forge": "Mana Forge",
   "config.jade.plugin_tfc.boiling_cauldron":"Boiling Cauldron",
   "config.jade.plugin_tfc.kiln": "Charcoal Kiln",
   "config.jade.plugin_tfc.steam_generator":"Steam Generator",
