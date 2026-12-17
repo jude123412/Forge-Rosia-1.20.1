@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The $(thing)Mana Forge$() is a botanical device used to heat and melt items in a controlled environment.$(br2)Items heat $(thing)2x$() faster in the Electric Forge.$(br2)The Mana Forge does not require a chimney to operate. Furthermore, a $(l:mechanics/bellows)Bellows$() has no effect on the temperature."
+      "text": "The $(thing)Mana Forge$() is a botanical device used to heat and melt items in a controlled environment.$(br2)Items heat $(thing)2x$() faster in the Mana Forge.$(br2)The Mana Forge does not require a chimney to operate. Furthermore, a $(l:mechanics/bellows)Bellows$() has no effect on the temperature."
     },
     {
       "type": "patchouli:crafting",
