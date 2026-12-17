@@ -1,0 +1,31 @@
+{
+  "flag": "mod:botania",
+  "name": "Mana Forge",
+  "category": "tfc:tfc_rosia",
+  "icon": "rosia:mana_forge",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The $(thing)Mana Forge$() is a botanical device used to heat and melt items in a controlled environment.$(br2)Items heat $(thing)2x$() faster in the Electric Forge.$(br2)The Mana Forge does not require a chimney to operate. Furthermore, a $(l:mechanics/bellows)Bellows$() has no effect on the temperature."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "rosia:crafting/blocks/mana_forge",
+      "text": "The $(thing)Mana Forge$() uses $(thing)Manasteel$() & $(thing)Terrasteel$(), making it challenging to obtain."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The $(thing)Mana Forge$() has five slots for heating items and one slot for molds or vessels. The forge will also heat devices that are placed above it.$(br2)Click the $(thing)-$() or $(thing)+$() to set the target temperature in increments of 10°; or 100° with $(item)$(k:key.sneak)$().$(br2)The higher the temperature, the more mana is consumed."
+    },
+    {
+      "type": "patchouli:image",
+      "images": [
+        "rosia:textures/book/mana_forge_book_gui.png"
+      ],
+      "text": "The Mana Forge's interface.",
+      "border": false
+    }
+  ],
+  "read_by_default": true,
+  "sortnum": 11
+}
